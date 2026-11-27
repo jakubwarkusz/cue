@@ -11,3 +11,6 @@ pre-commit:
           exclude:
               - ".agents/**"
           stage_fixed: true
+
+        - name: type-check-cue
+          run: pnpm --filter @wrksz/cue type-check
