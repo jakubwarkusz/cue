@@ -1,0 +1,422 @@
+/*
+ * @wrksz/cue default stylesheet
+ * Opinionated, token-driven styling built on CSS custom properties and color-mix.
+ * Override any --cue-* token on :root or on a container to customize.
+ */
+
+:root {
+	--cue-bg: #ffffff;
+	--cue-ink: #111113;
+	--cue-muted: color-mix(in oklch, var(--cue-ink) 56%, transparent);
+	--cue-surface: color-mix(in oklch, var(--cue-ink) 6%, transparent);
+	--cue-border: color-mix(in oklch, var(--cue-ink) 10%, transparent);
+	--cue-ring: color-mix(in oklch, var(--cue-ink) 12%, transparent);
+	--cue-overlay: color-mix(in oklch, #000000 38%, transparent);
+	--cue-match-bg: color-mix(in oklch, var(--cue-ink) 13%, transparent);
+	--cue-scrollbar-thumb: color-mix(in oklch, var(--cue-ink) 24%, transparent);
+	--cue-scrollbar-thumb-active: color-mix(in oklch, var(--cue-ink) 40%, transparent);
+	--cue-scrollbar-track-hover: color-mix(in oklch, var(--cue-ink) 6%, transparent);
+	--cue-shadow:
+		0 24px 64px -12px color-mix(in oklch, #000000 22%, transparent), 0 0 0 1px var(--cue-ring);
+	--cue-radius: 14px;
+	--cue-item-radius: 8px;
+	--cue-scroll-fade: 28px;
+	--cue-max-width: 560px;
+	--cue-list-max-height: 360px;
+	--cue-z-index: 50;
+	--cue-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]):not(.light) {
+		--cue-bg: #141417;
+		--cue-ink: #f4f4f6;
+		--cue-overlay: color-mix(in oklch, #000000 58%, transparent);
+		--cue-shadow:
+			0 24px 64px -12px color-mix(in oklch, #000000 60%, transparent),
+			0 0 0 1px var(--cue-ring);
+	}
+}
+
+:root.dark,
+:root[data-theme="dark"],
+.dark {
+	--cue-bg: #141417;
+	--cue-ink: #f4f4f6;
+	--cue-overlay: color-mix(in oklch, #000000 58%, transparent);
+	--cue-shadow:
+		0 24px 64px -12px color-mix(in oklch, #000000 60%, transparent), 0 0 0 1px var(--cue-ring);
+}
+
+@keyframes cue-overlay-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes cue-dialog-in {
+	from {
+		opacity: 0;
+		transform: translate3d(0, -6px, 0) scale(0.985);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+}
+
+@keyframes cue-sheet-in {
+	from {
+		opacity: 0;
+		transform: translate3d(0, 24px, 0);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+[data-cue-overlay] {
+	position: fixed;
+	inset: 0;
+	z-index: var(--cue-z-index);
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: min(14vh, 112px) 16px calc(16px + var(--cue-keyboard-inset, 0px));
+	background: var(--cue-overlay);
+	backdrop-filter: blur(4px);
+	animation: cue-overlay-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-cue-dialog] {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: var(--cue-max-width);
+	max-height: calc(var(--cue-viewport-height, 100dvh) - 32px);
+	overflow: hidden;
+	border-radius: var(--cue-radius);
+	background: var(--cue-bg);
+	color: var(--cue-ink);
+	font-family: var(--cue-font);
+	box-shadow: var(--cue-shadow);
+	outline: none;
+	animation: cue-dialog-in 170ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-cue-root] {
+	font-family: var(--cue-font);
+	color: var(--cue-ink);
+}
+
+/* Optional mobile bottom sheet via <Cue.Dialog mobileSheet /> */
+@media (max-width: 640px) {
+	[data-cue-overlay][data-mobile-sheet] {
+		align-items: flex-end;
+		padding: 16px 0 var(--cue-keyboard-inset, 0px);
+	}
+
+	[data-cue-overlay][data-mobile-sheet] [data-cue-dialog] {
+		max-width: 100%;
+		max-height: calc(var(--cue-viewport-height, 100dvh) * 0.82);
+		border-radius: var(--cue-radius) var(--cue-radius) 0 0;
+		animation: cue-sheet-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+}
+
+[data-cue-breadcrumbs] {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 10px 16px 0;
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--cue-muted);
+}
+
+[data-cue-crumb-segment] {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+[data-cue-crumb] {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	transition: color 120ms ease;
+}
+
+[data-cue-crumb]:hover {
+	color: var(--cue-ink);
+}
+
+[data-cue-crumb][data-current] {
+	color: var(--cue-ink);
+	font-weight: 500;
+	cursor: default;
+}
+
+[data-cue-crumb-sep] {
+	opacity: 0.45;
+	user-select: none;
+}
+
+[data-cue-input] {
+	width: 100%;
+	border: 0;
+	border-bottom: 1px solid var(--cue-border);
+	background: transparent;
+	padding: 14px 16px;
+	font-family: inherit;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--cue-ink);
+	outline: none;
+}
+
+[data-cue-input]::placeholder {
+	color: var(--cue-muted);
+}
+
+[data-cue-list-wrapper] {
+	position: relative;
+	display: flex;
+	min-height: 0;
+	flex: 1;
+}
+
+[data-cue-list] {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	max-height: var(--cue-list-max-height);
+	overflow-y: auto;
+	overscroll-behavior-y: contain;
+	padding: 8px;
+	scrollbar-width: none;
+}
+
+[data-cue-list]::-webkit-scrollbar {
+	display: none;
+}
+
+/* Proportional edge fade matching ScrollArea */
+[data-cue-list][data-fade][data-has-overflow] {
+	mask-image: linear-gradient(
+		to bottom,
+		transparent 0,
+		#000 min(var(--cue-scroll-fade), var(--cue-overflow-top, 0px)),
+		#000 calc(100% - min(var(--cue-scroll-fade), var(--cue-overflow-bottom, 0px))),
+		transparent 100%
+	);
+	mask-repeat: no-repeat;
+}
+
+/* Custom overlay scrollbar matching ScrollArea */
+[data-cue-scrollbar] {
+	position: absolute;
+	top: 6px;
+	right: 0;
+	bottom: 6px;
+	z-index: 3;
+	display: flex;
+	width: 14px;
+	justify-content: flex-end;
+	padding-right: 4px;
+	touch-action: none;
+	user-select: none;
+	opacity: 0;
+	transition: opacity 300ms ease;
+}
+
+[data-cue-scrollbar][hidden] {
+	display: none;
+}
+
+[data-cue-scrollbar]::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 4px;
+	bottom: 0;
+	width: 4px;
+	border-radius: 999px;
+	background: var(--cue-scrollbar-track-hover);
+	opacity: 0;
+	transition: opacity 150ms ease;
+}
+
+[data-cue-list-wrapper]:hover [data-cue-scrollbar],
+[data-cue-scrollbar][data-scrolling],
+[data-cue-scrollbar][data-dragging],
+[data-cue-scrollbar][data-scrollbar-mode="always"] {
+	opacity: 1;
+	transition-duration: 150ms;
+}
+
+@media (pointer: fine) {
+	[data-cue-scrollbar]:hover::before,
+	[data-cue-scrollbar][data-dragging]::before {
+		opacity: 1;
+	}
+}
+
+[data-cue-scrollbar-thumb] {
+	position: relative;
+	width: 4px;
+	border-radius: 999px;
+	background: var(--cue-scrollbar-thumb);
+	cursor: default;
+	will-change: transform;
+	transition: background-color 150ms ease;
+}
+
+[data-cue-scrollbar][data-dragging] [data-cue-scrollbar-thumb],
+[data-cue-scrollbar-thumb]:active {
+	background: var(--cue-scrollbar-thumb-active);
+}
+
+[data-cue-highlight] {
+	position: absolute;
+	top: 0;
+	left: 8px;
+	right: 8px;
+	z-index: 0;
+	border-radius: var(--cue-item-radius);
+	background: var(--cue-surface);
+	pointer-events: none;
+	will-change: transform, height;
+	transition:
+		transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+		height 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+		opacity 120ms ease;
+}
+
+[data-cue-group] {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+[data-cue-group][hidden] {
+	display: none;
+}
+
+[data-cue-group-heading] {
+	position: relative;
+	z-index: 1;
+	padding: 8px 10px 4px;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--cue-muted);
+	user-select: none;
+}
+
+[data-cue-group-items] {
+	display: flex;
+	flex-direction: column;
+}
+
+[data-cue-item] {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 9px 10px;
+	border-radius: var(--cue-item-radius);
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--cue-ink);
+	cursor: pointer;
+	user-select: none;
+	outline: none;
+}
+
+[data-cue-item][data-disabled] {
+	opacity: 0.42;
+	cursor: not-allowed;
+}
+
+mark[data-cue-match] {
+	border-radius: 3px;
+	background: var(--cue-match-bg);
+	color: inherit;
+	padding: 0 2px;
+}
+
+[data-cue-separator] {
+	position: relative;
+	z-index: 1;
+	height: 1px;
+	border: 0;
+	margin: 6px 10px;
+	background: var(--cue-border);
+}
+
+[data-cue-shortcut] {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+[data-cue-key] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 5px;
+	font-family: inherit;
+	font-size: 11px;
+	line-height: 1;
+	color: var(--cue-muted);
+	box-shadow: 0 0 0 1px var(--cue-ring);
+}
+
+[data-cue-key-icon] {
+	display: block;
+	width: 12px;
+	height: 12px;
+	flex-shrink: 0;
+}
+
+[data-cue-empty],
+[data-cue-loading] {
+	position: relative;
+	z-index: 1;
+	padding: 28px 16px;
+	text-align: center;
+	font-size: 14px;
+	color: var(--cue-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-cue-overlay],
+	[data-cue-dialog],
+	[data-cue-highlight],
+	[data-cue-scrollbar],
+	[data-cue-scrollbar]::before,
+	[data-cue-scrollbar-thumb] {
+		animation: none;
+		transition: none;
+	}
+}

@@ -3,7 +3,9 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- custom ARIA listbox paired with combobox input */
 
 import {
+	type CSSProperties,
 	type HTMLAttributes,
+	type PointerEvent,
 	type ReactElement,
 	type ReactNode,
 	useEffect,
@@ -12,7 +14,10 @@ import {
 } from "react";
 
 import { useCueContext, useCueSnapshot } from "./context.js";
-import { observeScrollEdges, updateScrollEdges } from "./dom/scroll-edges.js";
+import { observeScrollEdges, type ScrollMetrics, updateScrollEdges } from "./dom/scroll-edges.js";
+
+/** Visibility mode for the custom overlay scrollbar. */
+export type CueScrollbarMode = "auto" | "always" | "hidden";
 
 /** Props for `<Cue.List>`. */
 export type CueListProps = HTMLAttributes<HTMLDivElement> & {
@@ -21,32 +26,88 @@ export type CueListProps = HTMLAttributes<HTMLDivElement> & {
 	label?: string | undefined;
 	/** Render the sliding active highlight indicator behind the active item. Defaults to `true`. */
 	highlight?: boolean | undefined;
-	/** Expose `data-fade` alongside `data-scroll-top` / `data-scroll-bottom` for edge shading. Defaults to `true`. */
-	fade?: boolean | undefined;
+	/** Top/bottom edge fade in pixels, `true` for the default (`28px`), or `false` to disable. Defaults to `true`. */
+	fade?: boolean | number | undefined;
+	/** Custom overlay scrollbar visibility mode. Defaults to `"auto"`. */
+	scrollbar?: CueScrollbarMode | undefined;
 };
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const MIN_THUMB_HEIGHT = 24;
+const SCROLL_IDLE_MS = 600;
+
+function syncScrollbarThumb(
+	track: HTMLDivElement | null,
+	thumb: HTMLDivElement | null,
+	metrics: ScrollMetrics,
+): void {
+	if (!track || !thumb) return;
+
+	if (!metrics.hasOverflow) {
+		track.hidden = true;
+		return;
+	}
+	track.hidden = false;
+
+	const trackHeight = track.clientHeight;
+	if (trackHeight <= 0 || metrics.scrollHeight <= 0) return;
+
+	const ratio = metrics.clientHeight / metrics.scrollHeight;
+	const thumbHeight = Math.max(MIN_THUMB_HEIGHT, Math.round(trackHeight * ratio));
+	const maxScroll = Math.max(1, metrics.scrollHeight - metrics.clientHeight);
+	const maxThumbTop = Math.max(0, trackHeight - thumbHeight);
+	const thumbTop = (metrics.scrollTop / maxScroll) * maxThumbTop;
+
+	thumb.style.height = `${thumbHeight}px`;
+	thumb.style.transform = `translate3d(0, ${thumbTop}px, 0)`;
+}
 
 /**
- * Scrollable listbox container with a smooth sliding active highlight and
- * reactive scroll-edge attributes (`data-scroll-top`, `data-scroll-bottom`).
+ * Scrollable listbox container with a smooth sliding active highlight,
+ * proportional edge fade, and a zero-dependency overlay scrollbar.
  */
 export function CueList({
 	children,
 	label = "Commands",
 	highlight = true,
 	fade = true,
+	scrollbar = "auto",
+	style,
 	...rest
 }: CueListProps): ReactElement {
 	const { listId, itemElements } = useCueContext("Cue.List");
 	const snap = useCueSnapshot();
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const highlightRef = useRef<HTMLSpanElement | null>(null);
+	const trackRef = useRef<HTMLDivElement | null>(null);
+	const thumbRef = useRef<HTMLDivElement | null>(null);
+	const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const dragStateRef = useRef<{ startY: number; startScrollTop: number } | null>(null);
 
 	useEffect(() => {
 		const list = listRef.current;
 		if (!list) return;
-		return observeScrollEdges(list);
+
+		const markScrolling = (): void => {
+			const track = trackRef.current;
+			if (!track) return;
+			track.dataset.scrolling = "";
+			if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
+			scrollTimerRef.current = setTimeout(() => {
+				delete track.dataset.scrolling;
+			}, SCROLL_IDLE_MS);
+		};
+
+		list.addEventListener("scroll", markScrolling, { passive: true });
+		const stopObserve = observeScrollEdges(list, (metrics) => {
+			syncScrollbarThumb(trackRef.current, thumbRef.current, metrics);
+		});
+
+		return () => {
+			list.removeEventListener("scroll", markScrolling);
+			stopObserve();
+			if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
+		};
 	}, []);
 
 	useIsomorphicLayoutEffect(() => {
@@ -59,7 +120,7 @@ export function CueList({
 		}
 
 		if (list) {
-			updateScrollEdges(list);
+			syncScrollbarThumb(trackRef.current, thumbRef.current, updateScrollEdges(list));
 		}
 
 		if (!indicator || !list) return;
@@ -89,18 +150,87 @@ export function CueList({
 		}
 	}, [snap.activeId, snap.visibleIds, snap.activePageId, itemElements]);
 
+	const handleThumbPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
+		const list = listRef.current;
+		if (!list) return;
+		event.preventDefault();
+		event.stopPropagation();
+		event.currentTarget.setPointerCapture(event.pointerId);
+		dragStateRef.current = { startY: event.clientY, startScrollTop: list.scrollTop };
+		trackRef.current?.setAttribute("data-dragging", "");
+	};
+
+	const handleThumbPointerMove = (event: PointerEvent<HTMLDivElement>): void => {
+		const drag = dragStateRef.current;
+		const list = listRef.current;
+		const track = trackRef.current;
+		const thumb = thumbRef.current;
+		if (!drag || !list || !track || !thumb) return;
+
+		const maxThumbTop = Math.max(1, track.clientHeight - thumb.clientHeight);
+		const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+		const deltaY = event.clientY - drag.startY;
+		list.scrollTop = drag.startScrollTop + (deltaY / maxThumbTop) * maxScroll;
+	};
+
+	const handleThumbPointerUp = (event: PointerEvent<HTMLDivElement>): void => {
+		if (!dragStateRef.current) return;
+		dragStateRef.current = null;
+		trackRef.current?.removeAttribute("data-dragging");
+		if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+			event.currentTarget.releasePointerCapture(event.pointerId);
+		}
+	};
+
+	const handleTrackPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
+		const list = listRef.current;
+		const track = trackRef.current;
+		if (!list || !track || event.target !== track) return;
+		const rect = track.getBoundingClientRect();
+		const ratio = (event.clientY - rect.top) / Math.max(1, rect.height);
+		list.scrollTop = ratio * (list.scrollHeight - list.clientHeight);
+	};
+
+	const fadeEnabled = fade !== false;
+	const fadeStyle: CSSProperties | undefined =
+		typeof fade === "number"
+			? ({ "--cue-scroll-fade": `${fade}px`, ...style } as CSSProperties)
+			: style;
+
 	return (
-		<div
-			ref={listRef}
-			id={listId}
-			role="listbox"
-			aria-label={label}
-			data-cue-list=""
-			data-fade={fade ? "" : undefined}
-			{...rest}
-		>
-			{highlight && <span ref={highlightRef} aria-hidden="true" data-cue-highlight="" />}
-			{children}
+		<div data-cue-list-wrapper="">
+			<div
+				ref={listRef}
+				id={listId}
+				role="listbox"
+				aria-label={label}
+				data-cue-list=""
+				data-fade={fadeEnabled ? "" : undefined}
+				style={fadeStyle}
+				{...rest}
+			>
+				{highlight && <span ref={highlightRef} aria-hidden="true" data-cue-highlight="" />}
+				{children}
+			</div>
+			{scrollbar !== "hidden" && (
+				<div
+					ref={trackRef}
+					aria-hidden="true"
+					hidden
+					data-cue-scrollbar=""
+					data-scrollbar-mode={scrollbar}
+					onPointerDown={handleTrackPointerDown}
+				>
+					<div
+						ref={thumbRef}
+						data-cue-scrollbar-thumb=""
+						onPointerDown={handleThumbPointerDown}
+						onPointerMove={handleThumbPointerMove}
+						onPointerUp={handleThumbPointerUp}
+						onPointerCancel={handleThumbPointerUp}
+					/>
+				</div>
+			)}
 		</div>
 	);
 }

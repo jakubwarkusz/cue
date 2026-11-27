@@ -29,6 +29,8 @@ export type CueDialogProps = Omit<CueRootProps, "inDialog"> & {
 	closeOnBackdropClick?: boolean | undefined;
 	/** Reset query and nested pages when the dialog closes. Defaults to `true`. */
 	resetOnClose?: boolean | undefined;
+	/** Dock the dialog as a bottom sheet on small viewports. Defaults to `false`. */
+	mobileSheet?: boolean | undefined;
 	/** Props forwarded to the backdrop overlay element. */
 	overlayProps?: HTMLAttributes<HTMLDivElement> | undefined;
 };
@@ -40,6 +42,7 @@ type DialogSurfaceProps = {
 	container: HTMLElement | null | undefined;
 	closeOnBackdropClick: boolean;
 	resetOnClose: boolean;
+	mobileSheet: boolean;
 	overlayProps: HTMLAttributes<HTMLDivElement> | undefined;
 	dialogProps: HTMLAttributes<HTMLDivElement>;
 };
@@ -51,6 +54,7 @@ function DialogSurface({
 	container,
 	closeOnBackdropClick,
 	resetOnClose,
+	mobileSheet,
 	overlayProps,
 	dialogProps,
 }: DialogSurfaceProps): ReactElement | null {
@@ -142,6 +146,7 @@ function DialogSurface({
 			ref={overlayRef}
 			data-cue-overlay=""
 			data-state="open"
+			data-mobile-sheet={mobileSheet ? "" : undefined}
 			onMouseDown={handleOverlayMouseDown}
 		>
 			<div
@@ -172,6 +177,7 @@ export function CueDialog({
 	container,
 	closeOnBackdropClick = true,
 	resetOnClose = true,
+	mobileSheet = false,
 	overlayProps,
 	store,
 	open,
@@ -209,6 +215,7 @@ export function CueDialog({
 				container={container}
 				closeOnBackdropClick={closeOnBackdropClick}
 				resetOnClose={resetOnClose}
+				mobileSheet={mobileSheet}
 				overlayProps={overlayProps}
 				dialogProps={dialogProps}
 			>

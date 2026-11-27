@@ -29,7 +29,7 @@ export type { CueInputProps } from "./react/input.js";
 export { CueInput } from "./react/input.js";
 export type { CueItemProps } from "./react/item.js";
 export { CueItem } from "./react/item.js";
-export type { CueListProps } from "./react/list.js";
+export type { CueListProps, CueScrollbarMode } from "./react/list.js";
 export { CueList } from "./react/list.js";
 export type { CuePageProps } from "./react/page.js";
 export { CuePage } from "./react/page.js";

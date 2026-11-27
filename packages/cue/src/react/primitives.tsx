@@ -5,6 +5,7 @@
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 
 import { useCueSnapshot } from "./context.js";
+import { renderKeyGlyph } from "./key-icons.js";
 
 /** Props for `<Cue.Empty>`. */
 export type CueEmptyProps = HTMLAttributes<HTMLDivElement> & {
@@ -56,7 +57,7 @@ export function CueSeparator(props: CueSeparatorProps): ReactElement {
 
 /** Props for `<Cue.Shortcut>`. */
 export type CueShortcutProps = HTMLAttributes<HTMLSpanElement> & {
-	/** Sequence of keys rendered as individual `<kbd>` badges (e.g. `["⌘", "K"]`). */
+	/** Sequence of keys rendered as individual `<kbd>` badges (e.g. `["cmd", "K"]`, `["enter"]`). Special keys render crisp 16x16 SVG glyphs. */
 	keys?: readonly string[] | undefined;
 	children?: ReactNode | undefined;
 };
@@ -66,11 +67,18 @@ export function CueShortcut({ keys, children, ...rest }: CueShortcutProps): Reac
 	return (
 		<span data-cue-shortcut="" {...rest}>
 			{keys
-				? keys.map((key, index) => (
-						<kbd key={`${key}-${index}`} data-cue-key="">
-							{key}
-						</kbd>
-					))
+				? keys.map((key, index) => {
+						const glyph = renderKeyGlyph(key);
+						return (
+							<kbd
+								key={`${key}-${index}`}
+								data-cue-key=""
+								aria-label={glyph ? glyph.label : undefined}
+							>
+								{glyph ? glyph.icon : key}
+							</kbd>
+						);
+					})
 				: children}
 		</span>
 	);

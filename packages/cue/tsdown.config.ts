@@ -9,6 +9,7 @@ export default defineConfig({
 	unbundle: true,
 	minify: true,
 	dts: true,
+	copy: [{ from: "src/styles.css", to: "dist" }],
 	deps: { neverBundle: [/^react(?:-dom)?(?:\/|$)/] },
 	env: { NODE_ENV: "production" },
 });
