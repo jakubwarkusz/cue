@@ -15,6 +15,7 @@ import { createPortal } from "react-dom";
 import { useCueContext, useCueSnapshot } from "./context.js";
 import { captureFocusRestore, trapFocusKeyDown } from "./dom/focus.js";
 import { lockBodyScroll } from "./dom/scroll-lock.js";
+import { attachSheetDrag } from "./dom/sheet-drag.js";
 import { observeVisualViewport } from "./dom/viewport.js";
 import { CueRoot, type CueRootProps } from "./root.js";
 
@@ -92,6 +93,10 @@ function DialogSurface({
 		const stopViewport = overlayRef.current
 			? observeVisualViewport(overlayRef.current)
 			: () => {};
+		const stopSheetDrag =
+			mobileSheet && panelRef.current && overlayRef.current
+				? attachSheetDrag(panelRef.current, overlayRef.current, () => store.setOpen(false))
+				: () => {};
 
 		// Focus the input on open so the user can type immediately.
 		const rafId = window.requestAnimationFrame(() => {
@@ -118,6 +123,7 @@ function DialogSurface({
 		return () => {
 			window.cancelAnimationFrame(rafId);
 			window.removeEventListener("keydown", onKeyDown);
+			stopSheetDrag();
 			stopViewport();
 			unlockScroll();
 			restoreFocus();
@@ -125,7 +131,7 @@ function DialogSurface({
 				store.resetPages();
 			}
 		};
-	}, [snap.open, store, inputRef, resetOnClose]);
+	}, [snap.open, store, inputRef, resetOnClose, mobileSheet]);
 
 	if (!snap.open || typeof document === "undefined") {
 		return null;
@@ -159,6 +165,11 @@ function DialogSurface({
 				data-cue-dialog=""
 				data-state="open"
 			>
+				{mobileSheet && (
+					<div aria-hidden="true" data-cue-sheet-handle="">
+						<span data-cue-sheet-pill="" />
+					</div>
+				)}
 				{children}
 			</div>
 		</div>,

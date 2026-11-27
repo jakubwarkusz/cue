@@ -1,6 +1,11 @@
+const KEYBOARD_OPEN_THRESHOLD = 80;
+
 /**
- * Tracks `window.visualViewport` so mobile sheets stay above the on-screen
- * keyboard via `--cue-viewport-height` and `--cue-keyboard-inset` CSS variables.
+ * Tracks `window.visualViewport` so modals and mobile sheets stay locked to
+ * the exact visible viewport above the iOS Safari on-screen keyboard.
+ *
+ * Sets `--cue-viewport-top`, `--cue-viewport-height`, `--cue-keyboard-inset`,
+ * and `data-keyboard-open` on `target`.
  */
 export function observeVisualViewport(target: HTMLElement): () => void {
 	const viewport = window.visualViewport;
@@ -11,8 +16,15 @@ export function observeVisualViewport(target: HTMLElement): () => void {
 			0,
 			window.innerHeight - viewport.height - viewport.offsetTop,
 		);
+		target.style.setProperty("--cue-viewport-top", `${viewport.offsetTop}px`);
 		target.style.setProperty("--cue-viewport-height", `${viewport.height}px`);
 		target.style.setProperty("--cue-keyboard-inset", `${keyboardInset}px`);
+
+		if (keyboardInset > KEYBOARD_OPEN_THRESHOLD) {
+			target.dataset.keyboardOpen = "";
+		} else {
+			delete target.dataset.keyboardOpen;
+		}
 	};
 
 	update();
@@ -22,7 +34,9 @@ export function observeVisualViewport(target: HTMLElement): () => void {
 	return () => {
 		viewport.removeEventListener("resize", update);
 		viewport.removeEventListener("scroll", update);
+		target.style.removeProperty("--cue-viewport-top");
 		target.style.removeProperty("--cue-viewport-height");
 		target.style.removeProperty("--cue-keyboard-inset");
+		delete target.dataset.keyboardOpen;
 	};
 }
