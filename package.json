@@ -1,0 +1,40 @@
+{
+	"name": "@wrksz/cue-monorepo",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "pnpm --filter @wrksz/cue build",
+		"test": "pnpm --filter @wrksz/cue test",
+		"type-check": "pnpm --filter @wrksz/cue type-check",
+		"dev:docs": "pnpm --filter cue-docs dev",
+		"build:docs": "pnpm --filter cue-docs build",
+		"lint": "oxlint --config ./oxlint.config.ts --deny-warnings --no-error-on-unmatched-pattern packages apps oxlint.config.ts oxfmt.config.ts",
+		"lint:fix": "oxlint --config ./oxlint.config.ts --deny-warnings --fix --no-error-on-unmatched-pattern packages apps oxlint.config.ts oxfmt.config.ts",
+		"format": "oxfmt --config ./oxfmt.config.ts --no-error-on-unmatched-pattern packages apps oxlint.config.ts oxfmt.config.ts",
+		"format:check": "oxfmt --config ./oxfmt.config.ts --check --no-error-on-unmatched-pattern packages apps oxlint.config.ts oxfmt.config.ts",
+		"audit:high": "pnpm audit --audit-level high",
+		"verify": "pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm build",
+		"prepare": "[ \"$CI\" = \"true\" ] || lefthook install"
+	},
+	"devDependencies": {
+		"@testing-library/react": "^16.3.3",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"happy-dom": "^21.0.4",
+		"lefthook": "^2.2.4",
+		"oxfmt": "^0.80.0",
+		"oxlint": "^1.95.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tsdown": "^0.23.7",
+		"tsx": "^4.23.15",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
+	},
+	"engines": {
+		"node": "^24.11.0 || >=26.0.0",
+		"pnpm": ">=11.0.0"
+	},
+	"packageManager": "pnpm@11.24.0"
+}
