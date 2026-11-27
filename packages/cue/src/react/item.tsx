@@ -82,6 +82,15 @@ export function CueItem({
 
 	const shouldClose = closeOnSelect ?? inDialog;
 
+	// Inline arrays (`keywords={["a", "b"]}`) get a new identity on every render.
+	// Keying on the contents keeps registration from re-running, which would
+	// commit a new snapshot, re-render the item and loop.
+	const keywordsKey = keywords ? JSON.stringify(keywords) : undefined;
+	const stableKeywords = useMemo<readonly string[] | undefined>(
+		() => (keywordsKey === undefined ? undefined : JSON.parse(keywordsKey)),
+		[keywordsKey],
+	);
+
 	const handleSelect = useCallback(() => {
 		if (disabled) return;
 		const pagesBefore = store.getSnapshot().pages.length;
@@ -97,7 +106,7 @@ export function CueItem({
 		return store.registerItem({
 			id: itemId,
 			label,
-			keywords,
+			keywords: stableKeywords,
 			groupId,
 			pageId,
 			disabled,
@@ -109,7 +118,7 @@ export function CueItem({
 		store,
 		itemId,
 		label,
-		keywords,
+		stableKeywords,
 		groupId,
 		pageId,
 		disabled,
