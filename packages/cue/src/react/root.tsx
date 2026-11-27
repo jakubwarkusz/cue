@@ -1,0 +1,140 @@
+"use client";
+
+import {
+	type HTMLAttributes,
+	type ReactElement,
+	type ReactNode,
+	useEffect,
+	useId,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+
+import { type CueStore, createCueStore } from "../core/store.js";
+import type { CueFilter } from "../core/types.js";
+import { CueContext, type CueContextValue } from "./context.js";
+
+/** Props for `<Cue.Root>`. */
+export type CueRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+	children: ReactNode;
+	/** External store instance for advanced or imperative control. */
+	store?: CueStore | undefined;
+	/** Controlled open state. */
+	open?: boolean | undefined;
+	/** Initial open state when uncontrolled. Defaults to `false`. */
+	defaultOpen?: boolean | undefined;
+	/** Called whenever the open state changes. */
+	onOpenChange?: ((open: boolean) => void) | undefined;
+	/** Controlled search query. */
+	query?: string | undefined;
+	/** Initial search query when uncontrolled. Defaults to `""`. */
+	defaultQuery?: string | undefined;
+	/** Called whenever the search query changes. */
+	onQueryChange?: ((query: string) => void) | undefined;
+	/** Called whenever the highlighted item ID changes. */
+	onActiveChange?: ((activeId: string | undefined) => void) | undefined;
+	/** Whether keyboard navigation wraps at list boundaries. Defaults to `true`. */
+	loop?: boolean | undefined;
+	/** Enable client-side filtering. Set to `false` when filtering externally. Defaults to `true`. */
+	shouldFilter?: boolean | undefined;
+	/** Custom scoring and matching function. Defaults to `defaultFilter`. */
+	filter?: CueFilter | undefined;
+	/** Indicates that async results are currently loading. */
+	loading?: boolean | undefined;
+	/** Accessible label for the command region. */
+	label?: string | undefined;
+	/** @internal Marks whether the root is wrapped by `<Cue.Dialog>`. */
+	inDialog?: boolean | undefined;
+};
+
+/**
+ * Standalone command palette container that provides the Cue store and ARIA
+ * context without forcing a modal overlay.
+ */
+export function CueRoot({
+	children,
+	store: externalStore,
+	open,
+	defaultOpen,
+	onOpenChange,
+	query,
+	defaultQuery,
+	onQueryChange,
+	onActiveChange,
+	loop = true,
+	shouldFilter = true,
+	filter,
+	loading = false,
+	label,
+	inDialog = false,
+	...rest
+}: CueRootProps): ReactElement {
+	const baseId = useId();
+	const [internalStore] = useState<CueStore>(() =>
+		createCueStore({
+			defaultOpen: open ?? defaultOpen ?? false,
+			defaultQuery: query ?? defaultQuery ?? "",
+			loop,
+			shouldFilter,
+			filter,
+			onOpenChange,
+			onQueryChange,
+			onActiveChange,
+		}),
+	);
+	const [itemElements] = useState<Map<string, HTMLElement>>(() => new Map());
+	const inputRef = useRef<HTMLInputElement | null>(null);
+	const lastPointerRef = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
+
+	const store = externalStore ?? internalStore;
+
+	// Keep store options synced with latest React props.
+	useEffect(() => {
+		store.setOptions({
+			loop,
+			shouldFilter,
+			filter,
+			onOpenChange,
+			onQueryChange,
+			onActiveChange,
+		});
+	}, [store, loop, shouldFilter, filter, onOpenChange, onQueryChange, onActiveChange]);
+
+	// Sync controlled `open` prop.
+	useEffect(() => {
+		if (open !== undefined) store.setOpen(open);
+	}, [store, open]);
+
+	// Sync controlled `query` prop.
+	useEffect(() => {
+		if (query !== undefined) store.setQuery(query);
+	}, [store, query]);
+
+	// Sync `loading` prop.
+	useEffect(() => {
+		store.setLoading(loading);
+	}, [store, loading]);
+
+	const contextValue = useMemo<CueContextValue>(
+		() => ({
+			store,
+			listId: `${baseId}-list`,
+			inputId: `${baseId}-input`,
+			itemIdPrefix: `${baseId}-item`,
+			inDialog,
+			itemElements,
+			inputRef,
+			lastPointerRef,
+		}),
+		[store, baseId, inDialog, itemElements],
+	);
+
+	return (
+		<CueContext value={contextValue}>
+			<div data-cue-root="" aria-label={label} {...rest}>
+				{children}
+			</div>
+		</CueContext>
+	);
+}

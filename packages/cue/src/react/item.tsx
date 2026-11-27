@@ -1,0 +1,182 @@
+"use client";
+
+/* oxlint-disable jsx-a11y/prefer-tag-over-role, jsx-a11y/click-events-have-key-events -- ARIA listbox option; keyboard navigation is handled on the combobox input */
+
+import {
+	type HTMLAttributes,
+	type MouseEvent,
+	type ReactElement,
+	type ReactNode,
+	useCallback,
+	useContext,
+	useEffect,
+	useId,
+	useMemo,
+	useRef,
+} from "react";
+
+import {
+	getItemDomId,
+	GroupContext,
+	ItemContext,
+	type ItemContextValue,
+	PageContext,
+	useCueContext,
+	useCueSnapshot,
+} from "./context.js";
+
+/** Props for `<Cue.Item>`. */
+export type CueItemProps = Omit<HTMLAttributes<HTMLDivElement>, "id" | "onSelect"> & {
+	children?: ReactNode | undefined;
+	/** Stable identifier for the item. Auto-generated when omitted. */
+	id?: string | undefined;
+	/** Explicit display label used for scoring and `<Cue.Highlight>`. Falls back to string `children`. */
+	label?: string | undefined;
+	/** Additional search aliases matched alongside `label`. */
+	keywords?: readonly string[] | undefined;
+	/** Prevents selection and skips the item during keyboard navigation. */
+	disabled?: boolean | undefined;
+	/** Always keep the item visible regardless of the current search query. */
+	forceMount?: boolean | undefined;
+	/** Tie-breaker priority when scores are equal. Defaults to `0`. */
+	priority?: number | undefined;
+	/** Callback invoked when the item is selected via click or `Enter`. */
+	onSelect?: (() => void) | undefined;
+	/** Close the enclosing `<Cue.Dialog>` after selection (skipped automatically if `onSelect` pushes a page). Defaults to `true` inside a dialog. */
+	closeOnSelect?: boolean | undefined;
+};
+
+/**
+ * Interactive command option registered directly in the Cue store without
+ * reading `textContent` from the DOM.
+ */
+export function CueItem({
+	children,
+	id: explicitId,
+	label: explicitLabel,
+	keywords,
+	disabled = false,
+	forceMount,
+	priority,
+	onSelect,
+	closeOnSelect,
+	onClick,
+	onMouseMove,
+	style,
+	...rest
+}: CueItemProps): ReactElement | null {
+	const autoId = useId();
+	const itemId = explicitId ?? autoId;
+	const label = explicitLabel ?? (typeof children === "string" ? children : "");
+
+	const { store, itemIdPrefix, inDialog, itemElements, lastPointerRef } =
+		useCueContext("Cue.Item");
+	const pageId = useContext(PageContext);
+	const groupId = useContext(GroupContext);
+	const snap = useCueSnapshot();
+
+	const onSelectRef = useRef(onSelect);
+	useEffect(() => {
+		onSelectRef.current = onSelect;
+	}, [onSelect]);
+
+	const shouldClose = closeOnSelect ?? inDialog;
+
+	const handleSelect = useCallback(() => {
+		if (disabled) return;
+		const pagesBefore = store.getSnapshot().pages.length;
+		onSelectRef.current?.();
+		const pagesAfter = store.getSnapshot().pages.length;
+		// Keep the dialog open if the item navigated into a nested page.
+		if (shouldClose && pagesAfter === pagesBefore) {
+			store.setOpen(false);
+		}
+	}, [disabled, shouldClose, store]);
+
+	useEffect(() => {
+		return store.registerItem({
+			id: itemId,
+			label,
+			keywords,
+			groupId,
+			pageId,
+			disabled,
+			forceMount,
+			priority,
+			onSelect: handleSelect,
+		});
+	}, [
+		store,
+		itemId,
+		label,
+		keywords,
+		groupId,
+		pageId,
+		disabled,
+		forceMount,
+		priority,
+		handleSelect,
+	]);
+
+	const assignRef = useCallback(
+		(node: HTMLDivElement | null) => {
+			if (node) {
+				itemElements.set(itemId, node);
+			} else {
+				itemElements.delete(itemId);
+			}
+		},
+		[itemElements, itemId],
+	);
+
+	const itemContextValue = useMemo<ItemContextValue>(
+		() => ({ id: itemId, label }),
+		[itemId, label],
+	);
+
+	const isVisible = snap.matches.has(itemId);
+	if (!isVisible) return null;
+
+	const isActive = snap.activeId === itemId;
+	const rankIndex = snap.query.trim().length > 0 ? snap.visibleIds.indexOf(itemId) : -1;
+
+	const handleMouseMove = (event: MouseEvent<HTMLDivElement>): void => {
+		onMouseMove?.(event);
+		if (disabled) return;
+		// Ignore synthetic mousemove fired when keyboard navigation scrolls an item under a stationary pointer.
+		const prev = lastPointerRef.current;
+		if (prev.x === event.clientX && prev.y === event.clientY) return;
+		lastPointerRef.current = { x: event.clientX, y: event.clientY };
+		if (!isActive) {
+			store.setActiveId(itemId);
+		}
+	};
+
+	const handleClick = (event: MouseEvent<HTMLDivElement>): void => {
+		onClick?.(event);
+		if (event.defaultPrevented || disabled) return;
+		handleSelect();
+	};
+
+	return (
+		<ItemContext value={itemContextValue}>
+			<div
+				ref={assignRef}
+				id={getItemDomId(itemIdPrefix, itemId)}
+				role="option"
+				tabIndex={-1}
+				aria-selected={isActive}
+				aria-disabled={disabled || undefined}
+				data-cue-item=""
+				data-active={isActive ? "" : undefined}
+				data-disabled={disabled ? "" : undefined}
+				onMouseMove={handleMouseMove}
+				onClick={handleClick}
+				style={rankIndex >= 0 ? { order: rankIndex, ...style } : style}
+				{...rest}
+			>
+				{children ?? label}
+			</div>
+		</ItemContext>
+	);
+}
