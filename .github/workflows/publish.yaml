@@ -1,0 +1,62 @@
+name: Publish
+
+on:
+    push:
+        tags:
+            - "v*"
+
+permissions:
+    contents: write
+    id-token: write
+
+jobs:
+    publish:
+        name: Publish to npm
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: packages/cue
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: pnpm/action-setup@v6
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: pnpm
+                  registry-url: https://registry.npmjs.org
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+              working-directory: .
+
+            - name: Set version from tag
+              run: pnpm exec tsx scripts/set-version.ts ${{ github.ref_name }}
+
+            - name: Type check
+              run: pnpm type-check
+
+            - name: Test
+              run: pnpm test
+
+            - name: Build
+              run: pnpm build
+
+            - name: Publish
+              run: |
+                  VERSION="${GITHUB_REF_NAME#v}"
+                  PRERELEASE="${VERSION#*-}"
+                  if [ "$VERSION" != "$PRERELEASE" ]; then
+                    npm publish ./.publish --provenance --access public --tag "${PRERELEASE%%.*}"
+                  else
+                    npm publish ./.publish --provenance --access public
+                  fi
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+            - name: GitHub release
+              uses: softprops/action-gh-release@v3
+              with:
+                  generate_release_notes: true
+                  prerelease: ${{ contains(github.ref_name, '-') }}
