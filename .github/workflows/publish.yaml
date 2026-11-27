@@ -43,17 +43,18 @@ jobs:
             - name: Build
               run: pnpm build
 
-            - name: Publish
+            - name: Update npm
+              run: npm install -g npm@latest
+
+            - name: Stage on npm
               run: |
                   VERSION="${GITHUB_REF_NAME#v}"
                   PRERELEASE="${VERSION#*-}"
                   if [ "$VERSION" != "$PRERELEASE" ]; then
-                    npm publish ./.publish --provenance --access public --tag "${PRERELEASE%%.*}"
+                    npm stage publish ./.publish --access public --tag "${PRERELEASE%%.*}"
                   else
-                    npm publish ./.publish --provenance --access public
+                    npm stage publish ./.publish --access public
                   fi
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
             - name: GitHub release
               uses: softprops/action-gh-release@v3
