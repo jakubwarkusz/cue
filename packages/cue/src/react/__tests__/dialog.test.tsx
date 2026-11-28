@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Cue, useCue } from "../../index.js";
+import { lockBodyScroll } from "../dom/scroll-lock.js";
 import { dampUpwardPull } from "../dom/sheet-drag.js";
 
 afterEach(cleanup);
@@ -98,6 +99,30 @@ describe("Cue.Dialog", () => {
 			expect(screen.queryByRole("dialog")).toBeNull();
 		} finally {
 			vi.useRealTimers();
+		}
+	});
+
+	it("locks body scroll with position fixed for iOS Safari and restores scroll position on unlock", () => {
+		const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+		const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
+		Object.defineProperty(window, "scrollY", { configurable: true, value: 240 });
+
+		try {
+			const unlock = lockBodyScroll();
+			expect(document.documentElement.style.overflow).toBe("hidden");
+			expect(document.body.style.position).toBe("fixed");
+			expect(document.body.style.top).toBe("-240px");
+
+			unlock();
+			expect(document.documentElement.style.overflow).toBe("");
+			expect(document.body.style.position).toBe("");
+			expect(document.body.style.top).toBe("");
+			expect(scrollTo).toHaveBeenCalledWith(0, 240);
+		} finally {
+			scrollTo.mockRestore();
+			if (originalScrollY) {
+				Object.defineProperty(window, "scrollY", originalScrollY);
+			}
 		}
 	});
 });

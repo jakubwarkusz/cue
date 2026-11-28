@@ -83,20 +83,28 @@
 
 [data-cue-overlay] {
 	position: fixed;
-	top: var(--cue-viewport-top, 0px);
-	left: 0;
-	right: 0;
-	height: var(--cue-viewport-height, 100dvh);
+	inset: 0;
 	z-index: var(--cue-z-index);
+	isolation: isolate;
 	display: flex;
 	align-items: flex-start;
 	justify-content: center;
-	padding: min(14vh, 112px) 16px 16px;
-	background: var(--cue-overlay);
-	backdrop-filter: blur(4px);
+	padding: min(14vh, 112px) 16px calc(16px + var(--cue-keyboard-inset, 0px));
 	touch-action: none;
 	overscroll-behavior: contain;
 	animation: cue-overlay-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Full-bleed backdrop that stays locked across iOS Safari keyboard and toolbar transitions */
+[data-cue-overlay]::before {
+	content: "";
+	position: fixed;
+	inset: -120px;
+	z-index: -1;
+	background: var(--cue-overlay);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	pointer-events: none;
 }
 
 [data-cue-dialog] {
@@ -129,12 +137,15 @@
 @media (max-width: 640px) {
 	[data-cue-overlay][data-mobile-sheet] {
 		align-items: flex-end;
-		padding: 16px 0 0;
+		padding: max(16px, env(safe-area-inset-top, 0px)) 0 var(--cue-keyboard-inset, 0px);
 	}
 
 	[data-cue-overlay][data-mobile-sheet] [data-cue-dialog] {
 		max-width: 100%;
-		max-height: calc(var(--cue-viewport-height, 100dvh) * 0.86);
+		max-height: min(
+			86%,
+			calc(var(--cue-viewport-height, 100dvh) - max(16px, env(safe-area-inset-top, 0px)))
+		);
 		overflow: visible;
 		border-radius: var(--cue-radius) var(--cue-radius) 0 0;
 		padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -142,17 +153,20 @@
 	}
 
 	[data-cue-overlay][data-mobile-sheet][data-keyboard-open] [data-cue-dialog] {
+		max-height: calc(
+			var(--cue-viewport-height, 100dvh) - max(16px, env(safe-area-inset-top, 0px))
+		);
 		padding-bottom: 0;
 	}
 
-	/* Extends below the sheet so upward rubber-band pull never exposes a gap */
+	/* Extends below the sheet so upward rubber-band pull and iOS floating toolbars never expose a gap */
 	[data-cue-overlay][data-mobile-sheet] [data-cue-dialog]::after {
 		content: "";
 		position: absolute;
 		left: 0;
 		right: 0;
-		bottom: -48px;
-		height: 48px;
+		bottom: -140px;
+		height: 140px;
 		background: var(--cue-bg);
 		pointer-events: none;
 	}

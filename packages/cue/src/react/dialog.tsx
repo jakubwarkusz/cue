@@ -98,12 +98,12 @@ function DialogSurface({
 				? attachSheetDrag(panelRef.current, overlayRef.current, () => store.setOpen(false))
 				: () => {};
 
-		// Focus the input on open so the user can type immediately.
+		// Focus the input on open so the user can type immediately without scrolling the page.
 		const rafId = window.requestAnimationFrame(() => {
 			if (inputRef.current) {
-				inputRef.current.focus();
+				inputRef.current.focus({ preventScroll: true });
 			} else {
-				panelRef.current?.focus();
+				panelRef.current?.focus({ preventScroll: true });
 			}
 		});
 

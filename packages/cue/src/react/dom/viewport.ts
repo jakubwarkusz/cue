@@ -12,12 +12,14 @@ export function observeVisualViewport(target: HTMLElement): () => void {
 	if (!viewport) return () => {};
 
 	const update = (): void => {
+		const height = Math.round(viewport.height);
+		const top = Math.round(viewport.offsetTop);
 		const keyboardInset = Math.max(
 			0,
-			window.innerHeight - viewport.height - viewport.offsetTop,
+			Math.round(window.innerHeight - viewport.height - viewport.offsetTop),
 		);
-		target.style.setProperty("--cue-viewport-top", `${viewport.offsetTop}px`);
-		target.style.setProperty("--cue-viewport-height", `${viewport.height}px`);
+		target.style.setProperty("--cue-viewport-top", `${top}px`);
+		target.style.setProperty("--cue-viewport-height", `${height}px`);
 		target.style.setProperty("--cue-keyboard-inset", `${keyboardInset}px`);
 
 		if (keyboardInset > KEYBOARD_OPEN_THRESHOLD) {
