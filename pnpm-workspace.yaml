@@ -8,5 +8,5 @@ allowBuilds:
     sharp: true
 
 minimumReleaseAgeExclude:
-    - "@wrksz/cue@0.1.1"
-    - "@wrksz/docs@0.1.1"
+    - "@wrksz/cue@0.1.2"
+    - "@wrksz/docs@0.2.0"

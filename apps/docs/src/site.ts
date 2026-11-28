@@ -6,6 +6,7 @@ export const site = defineSite({
 	description: "An opinionated, zero-dependency omnibar and command palette for React.",
 	url: "https://cue.wrksz.dev",
 	repo: { owner: "jakubwarkusz", name: "cue" },
+	ogImages: true,
 	footer: [
 		{
 			label: "Libraries",

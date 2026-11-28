@@ -57,8 +57,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/cue
       '@wrksz/docs':
-        specifier: ^0.1.1
-        version: 0.1.1(@types/react@19.3.3)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@7.0.2)
+        specifier: ^0.2.0
+        version: 0.2.0(@types/react@19.3.3)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@7.0.2)
       next:
         specifier: 16.4.6
         version: 16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1247,8 +1247,8 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@wrksz/cue@0.1.1':
-    resolution: {integrity: sha512-mxzZ/oeIRfvqBZM5cLRZe8Ap+vEo5UT1IQsF1QFOc0fP6IaNvRYeorkurSwU8Yhdf6nI2sGkWHfbcLBP5f2wjg==}
+  '@wrksz/cue@0.1.2':
+    resolution: {integrity: sha512-HUXHY4PhnwHge4Wtl4UP5rjOv9IW0YuOf4V1Tp56nKMMUud3ujW/V3AhC3F02mgk5+uHThhBH+PT5ytB/WskIg==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
@@ -1257,13 +1257,17 @@ packages:
       typescript:
         optional: true
 
-  '@wrksz/docs@0.1.1':
-    resolution: {integrity: sha512-dJMH/3dR0DRekVJhhizWfek/ylJc6knUX5K2vJOMehfGmLQE0RWI/PTJKV+a2RNdEcOfQJSbSKcIdlE17pGAaw==}
+  '@wrksz/docs@0.2.0':
+    resolution: {integrity: sha512-t4AP0nFj7YRV02VWVuXjtlQ3er1IwGbop43C7mIiZ/C7m+jJpPMs6CporC/4ZUh9L/RBW+FlK3zmUp6GppLOYg==}
     peerDependencies:
       next: '>=16'
       react: ^19.0.0
       react-dom: ^19.0.0
       tailwindcss: ^4.0.0
+      typescript: '>=7'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@wrksz/themes@2.1.2':
     resolution: {integrity: sha512-3Of8ruADhyEIa4hXThqj6fB85MQ/tlKNGDS+s45F8hLPORkGVNUTE8LGdNW33J5suJYEl5ynLsZ9GG/Pc/7iDA==}
@@ -3056,20 +3060,22 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@wrksz/cue@0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)':
+  '@wrksz/cue@0.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
       typescript: 7.0.2
 
-  '@wrksz/docs@0.1.1(@types/react@19.3.3)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@7.0.2)':
+  '@wrksz/docs@0.2.0(@types/react@19.3.3)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(typescript@7.0.2)':
     dependencies:
       '@base-ui/react': 1.8.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mdx-js/mdx': 3.1.1
       '@pierre/highlights': 0.6.0
+      '@types/mdast': 4.0.4
+      '@types/mdx': 2.0.14
       '@vercel/analytics': 2.0.1(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@wrksz/cue': 0.1.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
+      '@wrksz/cue': 0.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
       '@wrksz/themes': 2.1.2(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
       github-slugger: 2.0.0
       hast-util-to-string: 3.0.1
@@ -3086,6 +3092,8 @@ snapshots:
       unified: 11.0.5
       unist-util-visit: 5.2.0
       yaml: 2.9.1
+    optionalDependencies:
+      typescript: 7.0.2
     transitivePeerDependencies:
       - '@date-fns/tz'
       - '@remix-run/react'
@@ -3095,7 +3103,6 @@ snapshots:
       - nuxt
       - supports-color
       - svelte
-      - typescript
       - vue
       - vue-router
 
