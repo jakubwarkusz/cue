@@ -15,7 +15,9 @@ export type CueHighlightProps = {
 
 /**
  * Renders text with `<mark data-cue-match>` around matched character ranges
- * from the active search query.
+ * from the active search query. Everything sits in one `<span data-cue-text>`, so the
+ * text stays a single box inside a flex item; it carries `data-matching` while a range
+ * matches, which the stylesheet uses to dim the unmatched letters.
  */
 export function CueHighlight({ text, ranges }: CueHighlightProps): ReactElement {
 	const item = useContext(ItemContext);
@@ -25,7 +27,7 @@ export function CueHighlight({ text, ranges }: CueHighlightProps): ReactElement 
 	const resolvedRanges = ranges ?? (item ? snap.matches.get(item.id)?.ranges : undefined) ?? [];
 
 	if (resolvedRanges.length === 0 || resolvedText.length === 0) {
-		return <>{resolvedText}</>;
+		return <span data-cue-text="">{resolvedText}</span>;
 	}
 
 	const parts: ReactElement[] = [];
@@ -54,5 +56,9 @@ export function CueHighlight({ text, ranges }: CueHighlightProps): ReactElement 
 		parts.push(<Fragment key={`t-${cursor}`}>{resolvedText.slice(cursor)}</Fragment>);
 	}
 
-	return <>{parts}</>;
+	return (
+		<span data-cue-text="" data-matching="">
+			{parts}
+		</span>
+	);
 }

@@ -31,6 +31,12 @@ describe("Cue.Highlight, Cue.Group, Cue.Empty and Cue.Loading", () => {
 		expect(marks).toHaveLength(1);
 		expect(marks[0]?.textContent).toBe("set");
 
+		// One box per item, so a flex row cannot pull the pieces apart.
+		const item = document.querySelector("[data-cue-item]");
+		const box = item?.querySelector(":scope > [data-cue-text]");
+		expect(box?.textContent).toBe("Open settings");
+		expect(box?.hasAttribute("data-matching")).toBe(true);
+
 		const groups = document.querySelectorAll("[data-cue-group]");
 		expect(groups[0]?.hasAttribute("hidden")).toBe(false);
 		expect(groups[1]?.hasAttribute("hidden")).toBe(true);
