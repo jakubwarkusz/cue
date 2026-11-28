@@ -1,0 +1,35 @@
+---
+title: Introduction
+description: An opinionated, zero-dependency omnibar and command palette for React.
+---
+
+`@wrksz/cue` is an opinionated, zero-dependency omnibar and command palette for React. It ships a deterministic fuzzy scorer, keyboard-first navigation, nested command pages, and an optional drag-to-dismiss mobile bottom sheet.
+
+## Installation
+
+<Install package="@wrksz/cue" />
+
+## Basic usage
+
+```tsx title="src/components/command-menu.tsx"
+"use client";
+
+import { Cue } from "@wrksz/cue";
+import "@wrksz/cue/styles.css";
+
+export function CommandMenu() {
+	return (
+		<Cue.Dialog label="Command menu" mobileSheet>
+			<Cue.Input placeholder="Type a command or search..." />
+			<Cue.List label="Commands">
+				<Cue.Group id="actions" heading="Actions">
+					<Cue.Item id="docs" label="Open documentation" onSelect={() => {}}>
+						<Cue.Highlight />
+					</Cue.Item>
+				</Cue.Group>
+				<Cue.Empty>No results found.</Cue.Empty>
+			</Cue.List>
+		</Cue.Dialog>
+	);
+}
+```

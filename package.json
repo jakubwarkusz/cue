@@ -5,7 +5,7 @@
 	"scripts": {
 		"build": "pnpm --filter @wrksz/cue build",
 		"test": "pnpm --filter @wrksz/cue test",
-		"type-check": "pnpm --filter @wrksz/cue type-check",
+		"type-check": "pnpm --filter @wrksz/cue type-check && pnpm --filter cue-docs types:check",
 		"dev:docs": "pnpm --filter cue-docs dev",
 		"build:docs": "pnpm --filter cue-docs build",
 		"lint": "oxlint --config ./oxlint.config.ts --deny-warnings --no-error-on-unmatched-pattern packages apps oxlint.config.ts oxfmt.config.ts",
@@ -13,7 +13,7 @@
 		"format": "oxfmt --config ./oxfmt.config.ts --no-error-on-unmatched-pattern packages apps oxlint.config.ts oxfmt.config.ts",
 		"format:check": "oxfmt --config ./oxfmt.config.ts --check --no-error-on-unmatched-pattern packages apps oxlint.config.ts oxfmt.config.ts",
 		"audit:high": "pnpm audit --audit-level high",
-		"verify": "pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm build",
+		"verify": "pnpm format:check && pnpm lint && pnpm type-check && pnpm test && pnpm build && pnpm build:docs",
 		"prepare": "[ \"$CI\" = \"true\" ] || lefthook install"
 	},
 	"devDependencies": {

@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "@wrksz/docs/styles.css";
+
+.hero-keys {
+	--hero-skirt-1: oklch(0.94 0 0);
+	--hero-skirt-2: oklch(0.86 0 0);
+	--hero-top-1: oklch(1 0 0);
+	--hero-top-2: oklch(0.965 0 0);
+	--hero-rim: oklch(1 0 0 / 0.9);
+	--hero-edge: oklch(0 0 0 / 0.1);
+	--hero-legend: oklch(0.3 0 0);
+	--hero-shadow: oklch(0 0 0 / 0.16);
+}
+
+.dark .hero-keys {
+	--hero-skirt-1: oklch(0.29 0 0);
+	--hero-skirt-2: oklch(0.2 0 0);
+	--hero-top-1: oklch(0.34 0 0);
+	--hero-top-2: oklch(0.3 0 0);
+	--hero-rim: oklch(1 0 0 / 0.07);
+	--hero-edge: oklch(0 0 0 / 0.5);
+	--hero-legend: oklch(0.93 0 0);
+	--hero-shadow: oklch(0 0 0 / 0.55);
+}
+
+.hero-keys-fade {
+	mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 45%, transparent 100%);
+}
+
+@media (max-width: 640px) {
+	.hero-keys-art {
+		scale: 0.8;
+	}
+}
+
+.hero-stop-skirt-1 {
+	stop-color: var(--hero-skirt-1);
+}
+
+.hero-stop-skirt-2 {
+	stop-color: var(--hero-skirt-2);
+}
+
+.hero-stop-top-1 {
+	stop-color: var(--hero-top-1);
+}
+
+.hero-stop-top-2 {
+	stop-color: var(--hero-top-2);
+}
+
+.hero-cap-skirt {
+	stroke: var(--hero-edge);
+	stroke-width: 1;
+}
+
+.hero-cap-top {
+	stroke: var(--hero-rim);
+	stroke-width: 1;
+}
+
+.hero-cap-legend {
+	fill: none;
+	stroke: var(--hero-legend);
+	stroke-width: 2.4;
+	stroke-linecap: butt;
+	stroke-linejoin: miter;
+}
+
+.hero-cap-shadow {
+	fill: var(--hero-shadow);
+	filter: url(#hero-blur);
+	transition:
+		transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+		opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.hero-cap-body {
+	transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.hero-cap[data-pressed] .hero-cap-body {
+	transform: translateY(2.5px);
+	transition-duration: 60ms;
+}
+
+.hero-cap[data-pressed] .hero-cap-shadow {
+	transform: translateY(-3px);
+	opacity: 0.55;
+	transition-duration: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero-cap-body,
+	.hero-cap-shadow {
+		transition: none;
+	}
+}
