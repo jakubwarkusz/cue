@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-11-28
+
+### Fixed
+
+- *(cue)* Fix mobile sheet backdrop, keyboard inset, and scroll lock on iOS Safari ([5ccf0dd](https://github.com/jakubwarkusz/cue/commit/5ccf0ddd1648746b16192a17ec3bbdb462a7bc3d))
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed
@@ -35,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([708ee13](https://github.com/jakubwarkusz/cue/commit/708ee13fa4bdfc8a3ad1c440893c3717c5290c40))
 
+[0.1.2]: https://github.com/jakubwarkusz/cue/compare/v0.1.1..v0.1.2
 [0.1.1]: https://github.com/jakubwarkusz/cue/compare/v0.1.0..v0.1.1
 [0.1.0]: https://github.com/jakubwarkusz/cue/tree/v0.1.0
 
