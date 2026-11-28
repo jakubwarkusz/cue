@@ -107,48 +107,47 @@ export function HeroKeys() {
 			aria-keyshortcuts="Meta+K Control+K"
 			className="hero-keys group relative block h-40 w-full cursor-pointer overflow-hidden rounded-2xl bg-fd-card outline-none focus-visible:ring-2 focus-visible:ring-fd-ring sm:h-52"
 		>
-			<span aria-hidden className="hero-keys-fade absolute inset-0">
-				<svg
-					aria-hidden
-					width={W}
-					height={H}
-					viewBox={`${CX - W / 2} ${CY - H / 2} ${W} ${H}`}
-					className="hero-keys-art absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2"
-				>
-					<defs>
-						<linearGradient id="hero-skirt" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" className="hero-stop-skirt-1" />
-							<stop offset="1" className="hero-stop-skirt-2" />
-						</linearGradient>
-						<linearGradient id="hero-top" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" className="hero-stop-top-1" />
-							<stop offset="1" className="hero-stop-top-2" />
-						</linearGradient>
-						<filter id="hero-blur" x="-50%" y="-50%" width="200%" height="200%">
-							<feGaussianBlur stdDeviation="4" />
-						</filter>
-					</defs>
-					<image
-						href="/hero/keyboard-light.svg"
-						x={BOARD.x - 1}
-						y={BOARD.y - 1}
-						width={BOARD.w + 2}
-						height={BOARD.h + 2}
-						className="dark:hidden"
-					/>
-					<image
-						href="/hero/keyboard-dark.svg"
-						x={BOARD.x - 1}
-						y={BOARD.y - 1}
-						width={BOARD.w + 2}
-						height={BOARD.h + 2}
-						className="hidden dark:inline"
-					/>
-					{CAPS.map((cap) => (
-						<Cap key={cap.id} {...cap} pressed={pressed[cap.id]} />
-					))}
-				</svg>
-			</span>
+			<svg
+				aria-hidden
+				width={W}
+				height={H}
+				viewBox={`${CX - W / 2} ${CY - H / 2} ${W} ${H}`}
+				className="hero-keys-art absolute top-1/2 left-1/2 max-w-none -translate-x-1/2 -translate-y-1/2"
+			>
+				<defs>
+					<linearGradient id="hero-skirt" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" className="hero-stop-skirt-1" />
+						<stop offset="1" className="hero-stop-skirt-2" />
+					</linearGradient>
+					<linearGradient id="hero-top" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" className="hero-stop-top-1" />
+						<stop offset="1" className="hero-stop-top-2" />
+					</linearGradient>
+					<filter id="hero-blur" x="-50%" y="-50%" width="200%" height="200%">
+						<feGaussianBlur stdDeviation="4" />
+					</filter>
+				</defs>
+				<image
+					href="/hero/keyboard-light.svg"
+					x={BOARD.x - 1}
+					y={BOARD.y - 1}
+					width={BOARD.w + 2}
+					height={BOARD.h + 2}
+					className="dark:hidden"
+				/>
+				<image
+					href="/hero/keyboard-dark.svg"
+					x={BOARD.x - 1}
+					y={BOARD.y - 1}
+					width={BOARD.w + 2}
+					height={BOARD.h + 2}
+					className="hidden dark:inline"
+				/>
+				{CAPS.map((cap) => (
+					<Cap key={cap.id} {...cap} pressed={pressed[cap.id]} />
+				))}
+			</svg>
+			<span aria-hidden className="hero-keys-fade pointer-events-none absolute inset-0" />
 		</button>
 	);
 }
