@@ -1,0 +1,199 @@
+---
+title: Styling
+description: Change the palette's colours and sizes, follow your dark mode, or write every style yourself.
+---
+
+Cue's stylesheet is optional. Import it and change its CSS variables, or leave it out and style the `data-cue-*` attributes yourself.
+
+## Import the stylesheet
+
+Import it in your global CSS, in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer):
+
+```css title="src/app/global.css"
+@import "@wrksz/cue/styles.css" layer(cue);
+```
+
+With Tailwind, put it in the `components` layer, so utility classes on Cue's parts win over the defaults:
+
+```css title="src/app/global.css"
+@import "tailwindcss";
+@import "@wrksz/cue/styles.css" layer(components);
+```
+
+The layer matters. Without it, as with `import "@wrksz/cue/styles.css"` in a component, Cue's dark theme is more specific than your `:root` and `.dark` rules, and its styles beat Tailwind's utilities.
+
+## Change the variables
+
+Set them on `:root`, and again on `.dark` for the dark theme:
+
+```css title="src/app/global.css"
+:root {
+	--cue-bg: #fcfcfc;
+	--cue-ink: #171717;
+	--cue-radius: 12px;
+}
+
+.dark {
+	--cue-bg: #161616;
+	--cue-ink: #fafafa;
+}
+```
+
+Start with `--cue-bg` and `--cue-ink`: muted text, borders, the active row and the scrollbar are all mixed from the ink. That happens on `:root`, so if you change the ink on an element further down, set those colours there too.
+
+If your app already has colour variables that switch with the theme, point Cue at them once:
+
+```css
+:root {
+	--cue-bg: var(--popover);
+	--cue-ink: var(--popover-foreground);
+	--cue-font: var(--font-sans);
+}
+```
+
+### Colours
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--cue-bg` | `#ffffff`, dark `#141417` | The dialog, icon tiles and the Enter key |
+| `--cue-ink` | `#111113`, dark `#f4f4f6` | Text |
+| `--cue-muted` | Ink at 56% | Placeholder, headings, hints |
+| `--cue-surface` | Ink at 6% | The active row |
+| `--cue-border` | Ink at 10% | Lines under the field, above the footer and between groups |
+| `--cue-ring` | Ink at 12% | Outline of the dialog, icon tiles and keys |
+| `--cue-overlay` | Black at 38%, dark 58% | The backdrop |
+| `--cue-shadow` | A soft shadow and the ring | The dialog |
+| `--cue-match-ink` | `--cue-ink` | Matched letters |
+| `--cue-match-bg` | `transparent` | Behind matched letters |
+| `--cue-unmatched` | `--cue-muted` | The other letters of a matching label |
+| `--cue-scrollbar-thumb` | Ink at 24% | The scrollbar |
+| `--cue-scrollbar-thumb-active` | Ink at 40% | The scrollbar while dragged |
+| `--cue-scrollbar-track-hover` | Ink at 6% | The scrollbar's track on hover |
+
+### Sizes and type
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--cue-max-width` | `600px` | Width of the dialog |
+| `--cue-list-max-height` | `360px` | Height at which the list starts to scroll |
+| `--cue-radius` | `16px` | Corners of the dialog |
+| `--cue-item-radius` | `10px` | Corners of items and the active row |
+| `--cue-scroll-fade` | `28px` | Fade at the edges of the list; `fade` on `Cue.List` sets it for one list |
+| `--cue-z-index` | `50` | Stacking order of the overlay |
+| `--cue-font` | The system font | All text |
+
+## Dark mode
+
+Cue looks at the `<html>` element first and at the system setting second:
+
+| On `<html>` | Theme |
+| --- | --- |
+| `class="dark"` or `data-theme="dark"` | Dark |
+| `class="light"` or `data-theme="light"` | Light |
+| Neither | Follows the system |
+
+If your app has only a light theme, add `class="light"` to `<html>`. Otherwise the palette turns dark for people whose system is dark. The same goes for a dark-only app and `class="dark"`.
+
+## Style one part
+
+Every part has its own `data-cue-*` attribute. Select it in CSS:
+
+```css
+[data-cue-item] {
+	min-height: 40px;
+}
+
+[data-cue-item][data-active] [data-cue-icon] {
+	color: var(--brand);
+}
+```
+
+Or pass a class:
+
+```tsx
+<Cue.Item label="Delete project" className="text-red-500">
+	<Cue.Highlight />
+</Cue.Item>
+```
+
+### Parts
+
+| Attribute | Element |
+| --- | --- |
+| `data-cue-root` | `Cue.Root` |
+| `data-cue-overlay` | The full-screen layer around the dialog |
+| `data-cue-dialog` | `Cue.Dialog` |
+| `data-cue-sheet-handle`, `data-cue-sheet-pill` | The drag handle of the mobile sheet |
+| `data-cue-breadcrumbs`, `data-cue-crumb`, `data-cue-crumb-sep` | `Cue.Breadcrumbs`, a step, the slash between steps |
+| `data-cue-input-row` | The row around the search field |
+| `data-cue-input-icon`, `data-cue-input`, `data-cue-clear` | The icon, the field and the clear button |
+| `data-cue-list-wrapper`, `data-cue-list` | The box around the list, and `Cue.List` itself |
+| `data-cue-highlight` | The background that slides behind the active item |
+| `data-cue-scrollbar`, `data-cue-scrollbar-thumb` | The scrollbar |
+| `data-cue-group`, `data-cue-group-heading`, `data-cue-group-items` | `Cue.Group`, its heading and its items |
+| `data-cue-item`, `data-cue-item-enter` | `Cue.Item` and its Enter key |
+| `data-cue-icon` | `Cue.Icon` |
+| `data-cue-text`, `data-cue-match` | `Cue.Highlight` and the matched letters |
+| `data-cue-shortcut`, `data-cue-key` | `Cue.Shortcut` and a single key |
+| `data-cue-separator` | `Cue.Separator` |
+| `data-cue-empty`, `data-cue-loading` | `Cue.Empty` and `Cue.Loading` |
+| `data-cue-footer`, `data-cue-footer-hint` | `Cue.Footer` and one hint |
+
+### States
+
+| Attribute | On | When |
+| --- | --- | --- |
+| `data-active` | Item | It is highlighted |
+| `data-disabled` | Item | It is disabled |
+| `data-matching` | `data-cue-text` | Some of its letters match the query |
+| `data-current` | Breadcrumb | It is the open page |
+| `data-has-overflow` | List | There is more than fits |
+| `data-scroll-top`, `data-scroll-bottom` | List | It can scroll up, or down |
+| `data-mobile-sheet` | Overlay | `mobileSheet` is on |
+| `data-keyboard-open` | Overlay | The on-screen keyboard is open |
+| `data-dragging` | Dialog, scrollbar | It is being dragged |
+
+## Without the stylesheet
+
+Leave out the import and the parts render with no styles. Four things depend on CSS, so your own has to include them:
+
+```css
+/* Items are put in order of relevance with the CSS `order` property. */
+[data-cue-group-items] {
+	display: flex;
+	flex-direction: column;
+}
+
+/* The active background is moved to the active item from the top of the list. */
+[data-cue-list] {
+	position: relative;
+	isolation: isolate;
+	max-height: 360px;
+	overflow-y: auto;
+}
+
+[data-cue-highlight] {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: -1;
+}
+
+/* Cue's own icons have no size. */
+[data-cue-glyph],
+[data-cue-key-icon] {
+	width: 16px;
+	height: 16px;
+}
+
+/* The dialog covers the page. */
+[data-cue-overlay] {
+	position: fixed;
+	inset: 0;
+}
+```
+
+The Enter key is in every item, and the stylesheet shows it only on the active one. Do the same with `data-cue-item-enter`, or turn it off with `enterHint={false}`.
+
+To do without the sliding background, pass `highlight={false}` to `Cue.List` and style `[data-cue-item][data-active]` instead. `scrollbar="hidden"` leaves out Cue's scrollbar.
+
+While the dialog is open, Cue also sets `--cue-viewport-height` and `--cue-keyboard-inset` on the overlay, so you can keep the palette above the on-screen keyboard.
