@@ -24,6 +24,7 @@ import {
 	useCueContext,
 	useCueSnapshot,
 } from "./context.js";
+import { UiGlyph } from "./key-icons.js";
 
 /** Props for `<Cue.Item>`. */
 export type CueItemProps = Omit<HTMLAttributes<HTMLDivElement>, "id" | "onSelect"> & {
@@ -44,6 +45,8 @@ export type CueItemProps = Omit<HTMLAttributes<HTMLDivElement>, "id" | "onSelect
 	onSelect?: (() => void) | undefined;
 	/** Close the enclosing `<Cue.Dialog>` after selection (skipped automatically if `onSelect` pushes a page). Defaults to `true` inside a dialog. */
 	closeOnSelect?: boolean | undefined;
+	/** Show an Enter key at the end of the item while it is active. Defaults to `true`. */
+	enterHint?: boolean | undefined;
 };
 
 /**
@@ -60,6 +63,7 @@ export function CueItem({
 	priority,
 	onSelect,
 	closeOnSelect,
+	enterHint = true,
 	onClick,
 	onMouseMove,
 	style,
@@ -185,6 +189,11 @@ export function CueItem({
 				{...rest}
 			>
 				{children ?? label}
+				{enterHint && !disabled ? (
+					<span aria-hidden="true" data-cue-item-enter="">
+						<UiGlyph name="enter" />
+					</span>
+				) : null}
 			</div>
 		</ItemContext>
 	);

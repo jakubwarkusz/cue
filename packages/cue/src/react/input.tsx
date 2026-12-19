@@ -5,10 +5,12 @@ import {
 	type InputHTMLAttributes,
 	type KeyboardEvent,
 	type ReactElement,
+	type ReactNode,
 	useCallback,
 } from "react";
 
 import { getItemDomId, useCueContext, useCueSnapshot } from "./context.js";
+import { UiGlyph } from "./key-icons.js";
 
 /** Props for `<Cue.Input>`. */
 export type CueInputProps = Omit<
@@ -19,6 +21,12 @@ export type CueInputProps = Omit<
 	onValueChange?: ((value: string) => void) | undefined;
 	/** Pop the top nested page when pressing `Backspace` on an empty input. Defaults to `true`. */
 	popPageOnBackspace?: boolean | undefined;
+	/** Icon before the field. Defaults to a magnifying glass; `false` leaves it out. */
+	icon?: ReactNode | false | undefined;
+	/** Show a button that clears the query once something is typed. Defaults to `true`. */
+	clearable?: boolean | undefined;
+	/** Label of the clear button for screen readers. Defaults to `"Clear"`. */
+	clearLabel?: string | undefined;
 };
 
 /**
@@ -28,6 +36,9 @@ export type CueInputProps = Omit<
 export function CueInput({
 	onValueChange,
 	popPageOnBackspace = true,
+	icon,
+	clearable = true,
+	clearLabel = "Clear",
 	onKeyDown,
 	placeholder = "Type a command or search...",
 	...rest
@@ -93,25 +104,43 @@ export function CueInput({
 	const activeDescendant =
 		snap.activeId === undefined ? undefined : getItemDomId(itemIdPrefix, snap.activeId);
 
+	const clear = (): void => {
+		store.setQuery("");
+		onValueChange?.("");
+		inputRef.current?.focus();
+	};
+
 	return (
-		<input
-			ref={assignRef}
-			id={inputId}
-			type="text"
-			role="combobox"
-			aria-expanded={snap.open || snap.filteredCount > 0}
-			aria-controls={listId}
-			aria-activedescendant={activeDescendant}
-			aria-autocomplete="list"
-			autoComplete="off"
-			autoCorrect="off"
-			spellCheck={false}
-			placeholder={placeholder}
-			value={snap.query}
-			onChange={handleChange}
-			onKeyDown={handleKeyDown}
-			data-cue-input=""
-			{...rest}
-		/>
+		<div data-cue-input-row="">
+			{icon === false ? null : (
+				<span aria-hidden="true" data-cue-input-icon="">
+					{icon ?? <UiGlyph name="search" />}
+				</span>
+			)}
+			<input
+				ref={assignRef}
+				id={inputId}
+				type="text"
+				role="combobox"
+				aria-expanded={snap.open || snap.filteredCount > 0}
+				aria-controls={listId}
+				aria-activedescendant={activeDescendant}
+				aria-autocomplete="list"
+				autoComplete="off"
+				autoCorrect="off"
+				spellCheck={false}
+				placeholder={placeholder}
+				value={snap.query}
+				onChange={handleChange}
+				onKeyDown={handleKeyDown}
+				data-cue-input=""
+				{...rest}
+			/>
+			{clearable && snap.query.length > 0 ? (
+				<button type="button" aria-label={clearLabel} onClick={clear} data-cue-clear="">
+					<UiGlyph name="close" />
+				</button>
+			) : null}
+		</div>
 	);
 }

@@ -8,7 +8,14 @@ import { CueInput } from "./input.js";
 import { CueItem } from "./item.js";
 import { CueList } from "./list.js";
 import { CuePage } from "./page.js";
-import { CueEmpty, CueLoading, CueSeparator, CueShortcut } from "./primitives.js";
+import {
+	CueEmpty,
+	CueFooter,
+	CueIcon,
+	CueLoading,
+	CueSeparator,
+	CueShortcut,
+} from "./primitives.js";
 import { CueRoot } from "./root.js";
 
 /** Compound namespace exposing all `@wrksz/cue` React primitives. */
@@ -26,6 +33,8 @@ export const Cue: {
 	readonly Loading: typeof CueLoading;
 	readonly Separator: typeof CueSeparator;
 	readonly Shortcut: typeof CueShortcut;
+	readonly Icon: typeof CueIcon;
+	readonly Footer: typeof CueFooter;
 } = {
 	Root: CueRoot,
 	Dialog: CueDialog,
@@ -40,4 +49,6 @@ export const Cue: {
 	Loading: CueLoading,
 	Separator: CueSeparator,
 	Shortcut: CueShortcut,
+	Icon: CueIcon,
+	Footer: CueFooter,
 };

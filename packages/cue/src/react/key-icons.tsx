@@ -96,3 +96,27 @@ export function renderKeyGlyph(key: string): { icon: ReactElement; label: string
 		),
 	};
 }
+
+const UI_GLYPHS = {
+	search: "M7.25 12.5a5.25 5.25 0 1 0 0-10.5 5.25 5.25 0 0 0 0 10.5ZM14 14l-3-3",
+	close: "M4 4l8 8M12 4l-8 8",
+	enter: "M12.75 3.5V8a1.75 1.75 0 0 1-1.75 1.75H3.25M6 7 3.25 9.75 6 12.5",
+} as const;
+
+/** A 16x16 stroke glyph for Cue's own chrome: the search field, the clear button, the Enter hint. */
+export function UiGlyph({ name }: { name: keyof typeof UI_GLYPHS }): ReactElement {
+	return (
+		<svg
+			viewBox="0 0 16 16"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden="true"
+			data-cue-glyph=""
+		>
+			<path d={UI_GLYPHS[name]} />
+		</svg>
+	);
+}

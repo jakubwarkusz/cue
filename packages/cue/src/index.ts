@@ -35,10 +35,19 @@ export type { CuePageProps } from "./react/page.js";
 export { CuePage } from "./react/page.js";
 export type {
 	CueEmptyProps,
+	CueFooterProps,
+	CueIconProps,
 	CueLoadingProps,
 	CueSeparatorProps,
 	CueShortcutProps,
 } from "./react/primitives.js";
-export { CueEmpty, CueLoading, CueSeparator, CueShortcut } from "./react/primitives.js";
+export {
+	CueEmpty,
+	CueFooter,
+	CueIcon,
+	CueLoading,
+	CueSeparator,
+	CueShortcut,
+} from "./react/primitives.js";
 export type { CueRootProps } from "./react/root.js";
 export { CueRoot } from "./react/root.js";

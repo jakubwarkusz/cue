@@ -7,7 +7,7 @@ Guidance for AI agents and contributors integrating `@wrksz/cue`.
 - **Zero runtime dependencies** (`react >= 18`, `react-dom >= 18` peer dependencies).
 - **Data-driven registry**: `<Cue.Item>` registers `label`, `keywords`, `priority`, `disabled`, `forceMount`, and `pageId` directly in `CueStore` (`useSyncExternalStore`). Cue never reads `textContent` from the DOM.
 - **Two styling layers**:
-    1. Headless primitives with `data-cue-*` attributes (`Cue.Root`, `Cue.Dialog`, `Cue.Input`, `Cue.List`, `Cue.Group`, `Cue.Item`, `Cue.Page`, `Cue.Breadcrumbs`, `Cue.Highlight`, `Cue.Empty`, `Cue.Loading`, `Cue.Separator`, `Cue.Shortcut`).
+    1. Headless primitives with `data-cue-*` attributes (`Cue.Root`, `Cue.Dialog`, `Cue.Input`, `Cue.List`, `Cue.Group`, `Cue.Item`, `Cue.Icon`, `Cue.Page`, `Cue.Breadcrumbs`, `Cue.Highlight`, `Cue.Empty`, `Cue.Loading`, `Cue.Separator`, `Cue.Shortcut`, `Cue.Footer`).
     2. Optional opinionated stylesheet: `import "@wrksz/cue/styles.css"`. Customize by overriding `--cue-*` CSS custom properties (`--cue-bg`, `--cue-ink`, `--cue-surface`, `--cue-radius`, `--cue-scroll-fade`, etc.).
 
 ## Key rules

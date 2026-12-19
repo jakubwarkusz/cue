@@ -4,7 +4,7 @@
 
 import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 
-import { useCueSnapshot } from "./context.js";
+import { useCueContext, useCueSnapshot } from "./context.js";
 import { renderKeyGlyph } from "./key-icons.js";
 
 /** Props for `<Cue.Empty>`. */
@@ -81,5 +81,58 @@ export function CueShortcut({ keys, children, ...rest }: CueShortcutProps): Reac
 					})
 				: children}
 		</span>
+	);
+}
+
+/** Props for `<Cue.Icon>`. */
+export type CueIconProps = HTMLAttributes<HTMLSpanElement> & {
+	children?: ReactNode | undefined;
+};
+
+/**
+ * A small tile at the start of an item that holds its icon, logo or colour swatch, so every
+ * row lines up on the same column.
+ */
+export function CueIcon({ children, ...rest }: CueIconProps): ReactElement {
+	return (
+		<span aria-hidden="true" data-cue-icon="" {...rest}>
+			{children}
+		</span>
+	);
+}
+
+/** Props for `<Cue.Footer>`. */
+export type CueFooterProps = HTMLAttributes<HTMLDivElement> & {
+	/** Replaces the default hints. */
+	children?: ReactNode | undefined;
+};
+
+/**
+ * The strip under the list that names the keys: arrows to move, Enter to open and, inside a
+ * dialog, Escape to close. Hidden on touch screens, where there are no keys to press.
+ */
+export function CueFooter({ children, ...rest }: CueFooterProps): ReactElement {
+	const { inDialog } = useCueContext("Cue.Footer");
+	return (
+		<div data-cue-footer="" {...rest}>
+			{children ?? (
+				<>
+					<span data-cue-footer-hint="">
+						<CueShortcut keys={["up", "down"]} />
+						Move
+					</span>
+					<span data-cue-footer-hint="">
+						<CueShortcut keys={["enter"]} />
+						Open
+					</span>
+					{inDialog ? (
+						<span data-cue-footer-hint="" data-end="">
+							<CueShortcut keys={["esc"]} />
+							Close
+						</span>
+					) : null}
+				</>
+			)}
+		</div>
 	);
 }
