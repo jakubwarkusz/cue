@@ -41,14 +41,20 @@ A modal palette. It opens with `⌘K` or `Ctrl+K`, traps focus, locks page scrol
 To open it from a button, control `open` yourself:
 
 ```tsx
-const [open, setOpen] = useState(false);
+function Search() {
+	const [open, setOpen] = useState(false);
 
-<button type="button" onClick={() => setOpen(true)}>
-	Search
-</button>
-<Cue.Dialog open={open} onOpenChange={setOpen}>
-	{/* ... */}
-</Cue.Dialog>
+	return (
+		<>
+			<button type="button" onClick={() => setOpen(true)}>
+				Search
+			</button>
+			<Cue.Dialog open={open} onOpenChange={setOpen}>
+				{/* ... */}
+			</Cue.Dialog>
+		</>
+	);
+}
 ```
 
 ## Root
@@ -73,6 +79,11 @@ The search field. It comes with a magnifying glass and a button that clears the 
 
 ```tsx
 <Cue.Input icon={<SparkleIcon />} placeholder="Ask anything..." />
+```
+
+To leave out both:
+
+```tsx
 <Cue.Input icon={false} clearable={false} />
 ```
 
@@ -142,11 +153,9 @@ Key badges at the end of an item or in the footer.
 
 ## Footer
 
-A strip under the list that names the keys: move, open and, inside a dialog, close. Pass children to write your own hints.
+A strip under the list that names the keys: move, open and, inside a dialog, close. Pass children to write your own hints:
 
 ```tsx
-<Cue.Footer />
-
 <Cue.Footer>
 	<span data-cue-footer-hint="">
 		<Cue.Shortcut keys={["enter"]} />
