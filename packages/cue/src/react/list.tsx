@@ -22,13 +22,25 @@ export type CueScrollbarMode = "auto" | "always" | "hidden";
 /** Props for `<Cue.List>`. */
 export type CueListProps = HTMLAttributes<HTMLDivElement> & {
 	children: ReactNode;
-	/** Accessible label for the listbox. Defaults to `"Commands"`. */
+	/**
+	 * Accessible label for the listbox.
+	 * @default "Commands"
+	 */
 	label?: string | undefined;
-	/** Render the sliding active highlight indicator behind the active item. Defaults to `true`. */
+	/**
+	 * Render the sliding active highlight indicator behind the active item.
+	 * @default true
+	 */
 	highlight?: boolean | undefined;
-	/** Top/bottom edge fade in pixels, `true` for the default (`28px`), or `false` to disable. Defaults to `true`. */
+	/**
+	 * Top/bottom edge fade in pixels, `true` for the default (`28px`), or `false` to disable.
+	 * @default true
+	 */
 	fade?: boolean | number | undefined;
-	/** Custom overlay scrollbar visibility mode. Defaults to `"auto"`. */
+	/**
+	 * When the scrollbar shows: `"auto"` while scrolling or hovering, `"always"` or `"hidden"`.
+	 * @default "auto"
+	 */
 	scrollbar?: CueScrollbarMode | undefined;
 };
 

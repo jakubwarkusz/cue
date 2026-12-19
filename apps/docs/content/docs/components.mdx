@@ -1,0 +1,215 @@
+---
+title: Components
+description: Every part of the palette, what it does and the props it takes.
+---
+
+All parts live on the `Cue` namespace. The props tables on this page are read from the source types. Besides the props listed here, every part except `Cue.Page` and `Cue.Highlight` passes other HTML attributes, such as `className` and `style`, to the element it renders.
+
+```tsx title="src/components/command-menu.tsx"
+"use client";
+
+import { Cue } from "@wrksz/cue";
+import "@wrksz/cue/styles.css";
+
+export function CommandMenu() {
+	return (
+		<Cue.Dialog label="Command menu" mobileSheet>
+			<Cue.Breadcrumbs />
+			<Cue.Input placeholder="Type a command or search..." />
+			<Cue.List>
+				<Cue.Loading />
+				<Cue.Empty />
+				<Cue.Group heading="Actions">
+					<Cue.Item label="Copy link" onSelect={() => {}}>
+						<Cue.Highlight />
+						<Cue.Shortcut keys={["cmd", "C"]} />
+					</Cue.Item>
+				</Cue.Group>
+			</Cue.List>
+			<Cue.Footer />
+		</Cue.Dialog>
+	);
+}
+```
+
+## Dialog
+
+A modal palette. It opens with `⌘K` or `Ctrl+K`, traps focus, locks page scroll and gives focus back when it closes. It also takes every prop of [`Cue.Root`](#root).
+
+<AutoTypeTable name="CueDialogProps" only="shortcut, label, mobileSheet, closeOnBackdropClick, resetOnClose, container, overlayProps" />
+
+To open it from a button, control `open` yourself:
+
+```tsx
+const [open, setOpen] = useState(false);
+
+<button type="button" onClick={() => setOpen(true)}>
+	Search
+</button>
+<Cue.Dialog open={open} onOpenChange={setOpen}>
+	{/* ... */}
+</Cue.Dialog>
+```
+
+## Root
+
+The palette without a dialog, for a list that sits in the page. It holds the state that every other part reads.
+
+<AutoTypeTable name="CueRootProps" only="open, defaultOpen, onOpenChange, query, defaultQuery, onQueryChange, onActiveChange, loop, shouldFilter, filter, loading, label, store" />
+
+When results come from a server, turn off the built-in filter and pass `loading` while you wait:
+
+```tsx
+<Cue.Dialog query={query} onQueryChange={setQuery} shouldFilter={false} loading={isLoading}>
+	{/* ... */}
+</Cue.Dialog>
+```
+
+## Input
+
+The search field. It comes with a magnifying glass and a button that clears the query once something is typed.
+
+<AutoTypeTable name="CueInputProps" only="icon, clearable, clearLabel, popPageOnBackspace, onValueChange" />
+
+```tsx
+<Cue.Input icon={<SparkleIcon />} placeholder="Ask anything..." />
+<Cue.Input icon={false} clearable={false} />
+```
+
+The field handles these keys:
+
+| Key | Action |
+| --- | --- |
+| `↑` / `↓`, `Ctrl+P` / `Ctrl+N` | Move between items |
+| `Home` / `End` | Jump to the first or last item |
+| `Enter` | Select the active item |
+| `Backspace` in an empty field | Go back one page |
+
+## List
+
+The scrolling list of results. It slides a highlight behind the active item, fades its edges and draws its own scrollbar.
+
+<AutoTypeTable name="CueListProps" only="label, highlight, fade, scrollbar" />
+
+## Group
+
+A section of items with an optional heading. It hides when none of its items match the query.
+
+<AutoTypeTable name="CueGroupProps" only="heading, id, forceMount" />
+
+## Item
+
+One command. Pass `label` whenever the children are more than plain text: it is what the search matches, and Cue never reads text from the DOM.
+
+<AutoTypeTable name="CueItemProps" only="label, onSelect, keywords, priority, disabled, forceMount, closeOnSelect, enterHint, id" />
+
+```tsx
+<Cue.Item label="Toggle theme" keywords={["dark", "light"]} onSelect={toggleTheme}>
+	<Cue.Icon>
+		<MoonIcon />
+	</Cue.Icon>
+	<Cue.Highlight />
+</Cue.Item>
+```
+
+## Icon
+
+A 28px tile at the start of an item for an icon, a logo or a colour swatch. Give it to every item in a list, so the labels line up. It is hidden from screen readers, because the label already names the item.
+
+```tsx
+<Cue.Icon>
+	<FileIcon />
+</Cue.Icon>
+```
+
+## Highlight
+
+The label of the item around it, with the matched letters in `<mark>`. Use `text` and `ranges` to highlight something other than the label.
+
+<AutoTypeTable name="CueHighlightProps" />
+
+## Shortcut
+
+Key badges at the end of an item or in the footer.
+
+<AutoTypeTable name="CueShortcutProps" only="keys" />
+
+```tsx
+<Cue.Shortcut keys={["cmd", "shift", "P"]} />
+```
+
+`cmd`, `shift`, `alt`, `ctrl`, `enter`, `up`, `down` and `backspace` are drawn as icons. Any other key shows as the text you pass.
+
+## Footer
+
+A strip under the list that names the keys: move, open and, inside a dialog, close. Pass children to write your own hints.
+
+```tsx
+<Cue.Footer />
+
+<Cue.Footer>
+	<span data-cue-footer-hint="">
+		<Cue.Shortcut keys={["enter"]} />
+		Run
+	</span>
+</Cue.Footer>
+```
+
+The stylesheet hides the footer, and the Enter key on the active item, on touch screens.
+
+## Page
+
+A nested list that replaces the root one. Open it with `pushPage` from [`useCue`](#usecue). The dialog stays open when an item opens a page.
+
+<AutoTypeTable name="CuePageProps" omit="children" />
+
+Root items show only on the root page, and items inside `Cue.Page` only while that page is open:
+
+```tsx
+function ThemeItems() {
+	const { pushPage } = useCue();
+
+	return (
+		<>
+			<Cue.Item
+				label="Change theme"
+				onSelect={() => pushPage({ id: "theme", label: "Theme" })}
+			/>
+			<Cue.Page id="theme">
+				<Cue.Item label="Light" onSelect={() => setTheme("light")} />
+				<Cue.Item label="Dark" onSelect={() => setTheme("dark")} />
+			</Cue.Page>
+		</>
+	);
+}
+```
+
+## Breadcrumbs
+
+The path of open pages, with a button for each step back. It renders nothing on the root page.
+
+<AutoTypeTable name="CueBreadcrumbsProps" only="rootLabel" />
+
+## Empty and Loading
+
+`Cue.Empty` shows when nothing matches and nothing is loading. `Cue.Loading` shows while `loading` is `true` on the root or the dialog. Both announce themselves to screen readers, and their text is yours to replace through `children`.
+
+## Separator
+
+A line between groups, drawn as an `<hr>`.
+
+## useCue
+
+State and actions for any component inside `Cue.Root` or `Cue.Dialog`.
+
+| Name | What it is |
+| --- | --- |
+| `open`, `setOpen(open)`, `toggle()` | Whether the palette is open, and how to change it |
+| `query`, `setQuery(query)` | The search text |
+| `loading` | Whether results are loading |
+| `activeId`, `setActiveId(id)` | The highlighted item |
+| `pages`, `activePageId` | The open pages, and the one on top; `activePageId` is `undefined` on the root page |
+| `pushPage({ id, label })` | Opens a page and clears the query |
+| `popPage()` | Goes back one page; returns `true` if there was one |
+| `resetPages()` | Goes back to the root page |
+| `filteredCount` | How many items match the query |

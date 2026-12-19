@@ -19,13 +19,22 @@ export type CueInputProps = Omit<
 > & {
 	/** Optional callback invoked when the input text changes. */
 	onValueChange?: ((value: string) => void) | undefined;
-	/** Pop the top nested page when pressing `Backspace` on an empty input. Defaults to `true`. */
+	/**
+	 * Pop the top nested page when pressing `Backspace` on an empty input.
+	 * @default true
+	 */
 	popPageOnBackspace?: boolean | undefined;
 	/** Icon before the field. Defaults to a magnifying glass; `false` leaves it out. */
 	icon?: ReactNode | false | undefined;
-	/** Show a button that clears the query once something is typed. Defaults to `true`. */
+	/**
+	 * Show a button that clears the query once something is typed.
+	 * @default true
+	 */
 	clearable?: boolean | undefined;
-	/** Label of the clear button for screen readers. Defaults to `"Clear"`. */
+	/**
+	 * Label of the clear button for screen readers.
+	 * @default "Clear"
+	 */
 	clearLabel?: string | undefined;
 };
 

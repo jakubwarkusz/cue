@@ -39,13 +39,19 @@ export type CueItemProps = Omit<HTMLAttributes<HTMLDivElement>, "id" | "onSelect
 	disabled?: boolean | undefined;
 	/** Always keep the item visible regardless of the current search query. */
 	forceMount?: boolean | undefined;
-	/** Tie-breaker priority when scores are equal. Defaults to `0`. */
+	/**
+	 * Tie-breaker priority when scores are equal.
+	 * @default 0
+	 */
 	priority?: number | undefined;
 	/** Callback invoked when the item is selected via click or `Enter`. */
 	onSelect?: (() => void) | undefined;
 	/** Close the enclosing `<Cue.Dialog>` after selection (skipped automatically if `onSelect` pushes a page). Defaults to `true` inside a dialog. */
 	closeOnSelect?: boolean | undefined;
-	/** Show an Enter key at the end of the item while it is active. Defaults to `true`. */
+	/**
+	 * Show an Enter key at the end of the item while it is active.
+	 * @default true
+	 */
 	enterHint?: boolean | undefined;
 };
 

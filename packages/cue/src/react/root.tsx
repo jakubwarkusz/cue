@@ -22,23 +22,38 @@ export type CueRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
 	store?: CueStore | undefined;
 	/** Controlled open state. */
 	open?: boolean | undefined;
-	/** Initial open state when uncontrolled. Defaults to `false`. */
+	/**
+	 * Initial open state when uncontrolled.
+	 * @default false
+	 */
 	defaultOpen?: boolean | undefined;
 	/** Called whenever the open state changes. */
 	onOpenChange?: ((open: boolean) => void) | undefined;
 	/** Controlled search query. */
 	query?: string | undefined;
-	/** Initial search query when uncontrolled. Defaults to `""`. */
+	/**
+	 * Initial search query when uncontrolled.
+	 * @default ""
+	 */
 	defaultQuery?: string | undefined;
 	/** Called whenever the search query changes. */
 	onQueryChange?: ((query: string) => void) | undefined;
 	/** Called whenever the highlighted item ID changes. */
 	onActiveChange?: ((activeId: string | undefined) => void) | undefined;
-	/** Whether keyboard navigation wraps at list boundaries. Defaults to `true`. */
+	/**
+	 * Whether keyboard navigation wraps at list boundaries.
+	 * @default true
+	 */
 	loop?: boolean | undefined;
-	/** Enable client-side filtering. Set to `false` when filtering externally. Defaults to `true`. */
+	/**
+	 * Enable client-side filtering. Set to `false` when filtering externally.
+	 * @default true
+	 */
 	shouldFilter?: boolean | undefined;
-	/** Custom scoring and matching function. Defaults to `defaultFilter`. */
+	/**
+	 * Custom scoring and matching function.
+	 * @default defaultFilter
+	 */
 	filter?: CueFilter | undefined;
 	/** Indicates that async results are currently loading. */
 	loading?: boolean | undefined;

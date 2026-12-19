@@ -6,7 +6,10 @@ import { useCueContext, useCueSnapshot } from "./context.js";
 
 /** Props for `<Cue.Breadcrumbs>`. */
 export type CueBreadcrumbsProps = HTMLAttributes<HTMLElement> & {
-	/** Label for the root crumb. Defaults to `"Home"`. */
+	/**
+	 * Label for the root crumb.
+	 * @default "Home"
+	 */
 	rootLabel?: string | undefined;
 };
 

@@ -22,15 +22,30 @@ import { CueRoot, type CueRootProps } from "./root.js";
 /** Props for `<Cue.Dialog>`. */
 export type CueDialogProps = Omit<CueRootProps, "inDialog"> & {
 	children: ReactNode;
-	/** Global keyboard shortcut paired with Cmd/Ctrl (e.g. `"k"`). Pass `false` to disable. Defaults to `"k"`. */
+	/**
+	 * Global keyboard shortcut paired with Cmd/Ctrl (e.g. `"k"`). Pass `false` to disable.
+	 * @default "k"
+	 */
 	shortcut?: string | false | undefined;
-	/** Portal mount target. Defaults to `document.body`. */
+	/**
+	 * Portal mount target.
+	 * @default document.body
+	 */
 	container?: HTMLElement | null | undefined;
-	/** Close when clicking the backdrop overlay. Defaults to `true`. */
+	/**
+	 * Close when clicking the backdrop overlay.
+	 * @default true
+	 */
 	closeOnBackdropClick?: boolean | undefined;
-	/** Reset query and nested pages when the dialog closes. Defaults to `true`. */
+	/**
+	 * Reset query and nested pages when the dialog closes.
+	 * @default true
+	 */
 	resetOnClose?: boolean | undefined;
-	/** Dock the dialog as a bottom sheet on small viewports. Defaults to `false`. */
+	/**
+	 * Dock the dialog as a bottom sheet on small viewports.
+	 * @default false
+	 */
 	mobileSheet?: boolean | undefined;
 	/** Props forwarded to the backdrop overlay element. */
 	overlayProps?: HTMLAttributes<HTMLDivElement> | undefined;
