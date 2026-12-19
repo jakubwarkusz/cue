@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-19
+
+### Added
+
+- *(docs)* Scaffold cue-docs site on @wrksz/docs with interactive hero keyboard ([a64d08e](https://github.com/jakubwarkusz/cue/commit/a64d08e070bb896bab03b0e1b564940545694fbf))
+- *(docs)* Scaffold cue-docs site on @wrksz/docs with interactive hero keyboard ([d66cfdc](https://github.com/jakubwarkusz/cue/commit/d66cfdc13c2b4b706b731544be1b9f3a52024965))
+- *(cue)* Add search icon, clear button, item icons, enter hint and footer ([03c964b](https://github.com/jakubwarkusz/cue/commit/03c964b531333b33992358df2985b051bddf8a67))
+
+### Fixed
+
+- *(docs)* Replace hero keyboard mask-image with dithered radial overlay to prevent banding ([00c7b92](https://github.com/jakubwarkusz/cue/commit/00c7b92de6461865814387d039762fde2bce8f90))
+
+### Miscellaneous
+
+- *(docs)* Update dependencies to versions 0.2.0 for @wrksz/docs and 0.1.2 for @wrksz/cue; add changelog page and enhance site metadata ([027d453](https://github.com/jakubwarkusz/cue/commit/027d4532943da083a13982391fdd2f1bd78c7e64))
+
 ## [0.1.2] - 2026-11-28
 
 ### Fixed
@@ -41,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([708ee13](https://github.com/jakubwarkusz/cue/commit/708ee13fa4bdfc8a3ad1c440893c3717c5290c40))
 
+[0.2.0]: https://github.com/jakubwarkusz/cue/compare/v0.1.2..v0.2.0
 [0.1.2]: https://github.com/jakubwarkusz/cue/compare/v0.1.1..v0.1.2
 [0.1.1]: https://github.com/jakubwarkusz/cue/compare/v0.1.0..v0.1.1
 [0.1.0]: https://github.com/jakubwarkusz/cue/tree/v0.1.0
