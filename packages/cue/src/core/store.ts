@@ -100,6 +100,8 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 	let loading = false;
 	let pages: readonly CuePageEntry[] = [];
 	let activeId: string | undefined;
+	/** Whether someone picked the active item. Until then the first one stays active. */
+	let activePicked = false;
 
 	let snapshot: CueSnapshot = computeSnapshot(false);
 
@@ -184,7 +186,8 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 			}
 		}
 
-		const nextActiveId = resetActive
+		if (resetActive) activePicked = false;
+		const nextActiveId = !activePicked
 			? boundaryActiveId(visibleIds, items, "first")
 			: resolveActiveId(activeId, visibleIds, items);
 
@@ -216,6 +219,7 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 	}
 
 	function updateActive(nextActiveId: string | undefined): void {
+		activePicked = nextActiveId !== undefined;
 		if (nextActiveId === snapshot.activeId) return;
 		activeId = nextActiveId;
 		snapshot = { ...snapshot, activeId: nextActiveId };
