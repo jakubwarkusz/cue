@@ -9,6 +9,7 @@ import {
 	type ReactNode,
 	useEffect,
 	useRef,
+	useState,
 	useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
@@ -75,6 +76,15 @@ type DialogSurfaceProps = {
 
 const subscribeToNothing = (): (() => void) => () => {};
 
+/** What the person used last, keys or a pointer. */
+let lastInput: "keyboard" | "pointer" = "pointer";
+const noteKeyboard = (): void => {
+	lastInput = "keyboard";
+};
+const notePointer = (): void => {
+	lastInput = "pointer";
+};
+
 function DialogSurface({
 	children,
 	label,
@@ -97,6 +107,23 @@ function DialogSurface({
 	);
 	const overlayRef = useRef<HTMLDivElement | null>(null);
 	const panelRef = useRef<HTMLDivElement | null>(null);
+
+	// Opened from the keyboard, the dialog shows at once: a shortcut used all day should not wait.
+	const [seenOpen, setSeenOpen] = useState(snap.open);
+	const [instant, setInstant] = useState(false);
+	if (snap.open !== seenOpen) {
+		setSeenOpen(snap.open);
+		setInstant(snap.open && lastInput === "keyboard");
+	}
+
+	useEffect(() => {
+		window.addEventListener("keydown", noteKeyboard, true);
+		window.addEventListener("pointerdown", notePointer, true);
+		return () => {
+			window.removeEventListener("keydown", noteKeyboard, true);
+			window.removeEventListener("pointerdown", notePointer, true);
+		};
+	}, []);
 
 	useEffect(() => {
 		if (shortcut === false) return;
@@ -183,6 +210,7 @@ function DialogSurface({
 			ref={overlayRef}
 			data-cue-overlay=""
 			data-state={state}
+			data-instant={instant ? "" : undefined}
 			hidden={!snap.open}
 			data-mobile-sheet={mobileSheet ? "" : undefined}
 			onMouseDown={handleOverlayMouseDown}

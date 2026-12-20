@@ -647,9 +647,20 @@ mark[data-cue-match] {
 	color: var(--cue-muted);
 }
 
+/* Opened from the keyboard: no entrance, the palette is just there. Placed after the
+ * sheet styles so it wins over their entrance too. */
+[data-cue-overlay][data-instant],
+[data-cue-overlay][data-instant] [data-cue-dialog] {
+	animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-	[data-cue-overlay],
+	/* The dialog still fades in, without moving. */
 	[data-cue-dialog],
+	[data-cue-overlay][data-mobile-sheet] [data-cue-dialog] {
+		animation-name: cue-overlay-in;
+	}
+
 	[data-cue-highlight],
 	[data-cue-item] > [data-cue-shortcut],
 	[data-cue-scrollbar],
