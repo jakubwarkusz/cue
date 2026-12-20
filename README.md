@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.github/images/banner-dark.webp">
-  <img alt="The cue command palette: a search field, commands with icons grouped under headings, and a footer that names the keys" src="./.github/images/banner-light.webp">
+  <img alt="The cue command palette: a search field, commands with icons and keyboard shortcuts grouped under headings, and a footer that names the keys" src="./.github/images/banner-light.webp">
 </picture>
 
 # @wrksz/cue
@@ -116,8 +116,8 @@ Render `<CommandMenu />` once, for example in your layout. `LinkIcon` and `MoonI
 ## The details
 
 - **It speaks your language.** `lodz` finds _Łódź_ and `strasse` finds _Straße_. Typing with a Japanese, Chinese or Korean input method never runs a command by accident.
-- **Shortcuts that work.** `shortcut="mod+shift+c"` draws the keys on the item and runs it from anywhere on the page, on any keyboard layout.
-- **It remembers.** `<Cue.Recent />` lists the commands used last, and search moves frequent ones up.
+- **Item shortcuts.** `shortcut="mod+shift+c"` shows the keys on the item and runs it from anywhere on the page, on any keyboard layout.
+- **Recent commands.** `<Cue.Recent />` lists the last commands used. Commands you use often rank higher in search.
 - **You decide what is searched.** Items match on their `label` and `keywords`. Cue never reads text from the DOM.
 - **The highlight slides** between rows instead of jumping, and stays still for people who prefer reduced motion.
 - **The list shows there is more.** Its edges fade only as far as you can still scroll, and the scrollbar stays out of the way until you need it.
