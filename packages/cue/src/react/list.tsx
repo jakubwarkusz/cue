@@ -14,6 +14,12 @@ import {
 } from "react";
 
 import { useCueContext, useCueSnapshot } from "./context.js";
+import {
+	activeScrollTarget,
+	animateScroll,
+	type ScrollAnimation,
+	transformTiming,
+} from "./dom/scroll-active.js";
 import { observeScrollEdges, type ScrollMetrics, updateScrollEdges } from "./dom/scroll-edges.js";
 
 /** Visibility mode for the custom overlay scrollbar. */
@@ -87,7 +93,7 @@ export function CueList({
 	style,
 	...rest
 }: CueListProps): ReactElement {
-	const { store, listId, itemElements, inDialog } = useCueContext("Cue.List");
+	const { store, listId, itemElements, hoveredIdRef, inDialog } = useCueContext("Cue.List");
 	const snap = useCueSnapshot();
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const highlightRef = useRef<HTMLSpanElement | null>(null);
@@ -95,6 +101,7 @@ export function CueList({
 	const thumbRef = useRef<HTMLDivElement | null>(null);
 	const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const dragStateRef = useRef<{ startY: number; startScrollTop: number } | null>(null);
+	const scrollAnimationRef = useRef<ScrollAnimation | null>(null);
 
 	useEffect(() => {
 		const list = listRef.current;
@@ -118,6 +125,7 @@ export function CueList({
 		return () => {
 			list.removeEventListener("scroll", markScrolling);
 			stopObserve();
+			scrollAnimationRef.current?.stop();
 			if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
 		};
 	}, []);
@@ -144,8 +152,26 @@ export function CueList({
 		const list = listRef.current;
 		const activeEl = snap.activeId === undefined ? undefined : itemElements.get(snap.activeId);
 
-		if (activeEl && typeof activeEl.scrollIntoView === "function") {
-			activeEl.scrollIntoView({ block: "nearest" });
+		// A hovered item is already in view, and scrolling would move it away from the pointer.
+		const hovered = snap.activeId !== undefined && hoveredIdRef.current === snap.activeId;
+		hoveredIdRef.current = undefined;
+		const running = scrollAnimationRef.current;
+		if (!hovered && activeEl && list) {
+			// Rapid key presses aim from where the last scroll was heading, not from midway.
+			const from = running?.running() ? running.to : list.scrollTop;
+			running?.stop();
+			scrollAnimationRef.current = null;
+			const target = activeScrollTarget(list, activeEl, from);
+			// Scroll in step with the highlight, so the two do not drift apart while it slides.
+			const timing =
+				indicator && "placed" in indicator.dataset && !(inDialog && !snap.open)
+					? transformTiming(indicator)
+					: undefined;
+			if (indicator && timing && Math.abs(target - list.scrollTop) >= 1) {
+				scrollAnimationRef.current = animateScroll(list, target, timing, indicator);
+			} else if (!timing) {
+				list.scrollTop = target;
+			}
 		}
 
 		if (list) {
@@ -178,7 +204,15 @@ export function CueList({
 			void indicator.offsetHeight;
 			indicator.style.transition = "";
 		}
-	}, [snap.activeId, snap.visibleIds, snap.activePageId, snap.open, inDialog, itemElements]);
+	}, [
+		snap.activeId,
+		snap.visibleIds,
+		snap.activePageId,
+		snap.open,
+		inDialog,
+		itemElements,
+		hoveredIdRef,
+	]);
 
 	const handleThumbPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
 		const list = listRef.current;

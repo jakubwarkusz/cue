@@ -103,6 +103,7 @@ export function CueRoot({
 	const [itemContents] = useState<Map<string, ItemContent>>(() => new Map());
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const lastPointerRef = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
+	const hoveredIdRef = useRef<string | undefined>(undefined);
 
 	const store = externalStore ?? internalStore;
 
@@ -162,6 +163,7 @@ export function CueRoot({
 			itemContents,
 			inputRef,
 			lastPointerRef,
+			hoveredIdRef,
 		}),
 		[store, baseId, inDialog, itemElements, itemContents],
 	);

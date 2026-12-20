@@ -30,7 +30,7 @@ export type CueContextValue = {
 	itemIdPrefix: string;
 	/** Whether this tree is rendered inside a `Cue.Dialog` (controls default `closeOnSelect`). */
 	inDialog: boolean;
-	/** DOM elements of mounted items, used for sliding highlight measurement and `scrollIntoView`. */
+	/** DOM elements of mounted items, used to place the sliding highlight and scroll the active one into view. */
 	itemElements: Map<string, HTMLElement>;
 	/** Contents of mounted items by `recentKey`. */
 	itemContents: Map<string, ItemContent>;
@@ -38,6 +38,8 @@ export type CueContextValue = {
 	inputRef: { current: HTMLInputElement | null };
 	/** Last pointer coordinates, used to ignore accidental hover events caused by keyboard scrolling. */
 	lastPointerRef: { current: { x: number; y: number } };
+	/** The item the pointer just made active, so the list does not scroll to it. */
+	hoveredIdRef: { current: string | undefined };
 };
 
 export const CueContext: Context<CueContextValue | null> = createContext<CueContextValue | null>(

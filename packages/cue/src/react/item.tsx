@@ -89,8 +89,15 @@ export function CueItem({
 	const itemId = explicitId ?? autoId;
 	const label = explicitLabel ?? (typeof children === "string" ? children : "");
 
-	const { store, itemIdPrefix, inDialog, itemElements, itemContents, lastPointerRef } =
-		useCueContext("Cue.Item");
+	const {
+		store,
+		itemIdPrefix,
+		inDialog,
+		itemElements,
+		itemContents,
+		lastPointerRef,
+		hoveredIdRef,
+	} = useCueContext("Cue.Item");
 	const pageId = useContext(PageContext);
 	const groupId = useContext(GroupContext);
 	const isRepeat = useContext(RecentContext);
@@ -206,6 +213,7 @@ export function CueItem({
 		if (prev.x === event.clientX && prev.y === event.clientY) return;
 		lastPointerRef.current = { x: event.clientX, y: event.clientY };
 		if (!isActive) {
+			hoveredIdRef.current = itemId;
 			store.setActiveId(itemId);
 		}
 	};
