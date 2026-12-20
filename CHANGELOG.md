@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-12-20
+
+### Added
+
+- *(cue)* Search across accents and scripts ([5195c48](https://github.com/jakubwarkusz/cue/commit/5195c482800d759dca748d101ae5523c205fe2a9))
+
+### Fixed
+
+- *(cue)* Size parts the same without a css reset ([f8d4a72](https://github.com/jakubwarkusz/cue/commit/f8d4a72b9b7dc8976058f95490e00be0f4ef1ad0))
+- *(cue)* Keep arrow keys in screen order ([e892386](https://github.com/jakubwarkusz/cue/commit/e8923866fc84d482cbb2e999a89b0157f373cbfa))
+- *(cue)* Ignore keys while composing and support non-latin layouts ([c79dbf6](https://github.com/jakubwarkusz/cue/commit/c79dbf6b3f10e174ab01f220224348694d9af7db))
+
+### Documentation
+
+- *(cue)* Simplify the stylesheet import ([1f15c4d](https://github.com/jakubwarkusz/cue/commit/1f15c4dd95c1d7ea9da4db46ea630a997b881d9a))
+- Add readme with screenshots ([717ff08](https://github.com/jakubwarkusz/cue/commit/717ff08e6f7e9d311ef8e15910c75434474d8a96))
+
+### Miscellaneous
+
+- *(docs)* Bump @wrksz/docs to 0.2.2 ([9d759bf](https://github.com/jakubwarkusz/cue/commit/9d759bf397c8992fc4a9aa51a68273de512f87a1))
+
 ## [0.2.1] - 2026-12-20
 
 ### Fixed
@@ -73,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([708ee13](https://github.com/jakubwarkusz/cue/commit/708ee13fa4bdfc8a3ad1c440893c3717c5290c40))
 
+[0.2.2]: https://github.com/jakubwarkusz/cue/compare/v0.2.1..v0.2.2
 [0.2.1]: https://github.com/jakubwarkusz/cue/compare/v0.2.0..v0.2.1
 [0.2.0]: https://github.com/jakubwarkusz/cue/compare/v0.1.2..v0.2.0
 [0.1.2]: https://github.com/jakubwarkusz/cue/compare/v0.1.1..v0.1.2
