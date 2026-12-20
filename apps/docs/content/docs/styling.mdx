@@ -7,20 +7,18 @@ Cue's stylesheet is optional. Import it and change its CSS variables, or leave i
 
 ## Import the stylesheet
 
-Import it in your global CSS, in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer):
+Import it next to your palette or in your global CSS:
 
 ```css title="src/app/global.css"
-@import "@wrksz/cue/styles.css" layer(cue);
+@import "@wrksz/cue/styles.css";
 ```
 
-With Tailwind, put it in the `components` layer, so utility classes on Cue's parts win over the defaults:
+With Tailwind, import it in the `components` layer. Otherwise Cue's styles beat the utility classes you put on its parts:
 
 ```css title="src/app/global.css"
 @import "tailwindcss";
 @import "@wrksz/cue/styles.css" layer(components);
 ```
-
-The layer matters. Without it, as with `import "@wrksz/cue/styles.css"` in a component, Cue's dark theme is more specific than your `:root` and `.dark` rules, and its styles beat Tailwind's utilities.
 
 ## Change the variables
 
@@ -155,7 +153,7 @@ Or pass a class:
 
 ## Without the stylesheet
 
-Leave out the import and the parts render with no styles. Four things depend on CSS, so your own has to include them:
+Leave out the import and the parts render with no styles. Three things depend on CSS, so your own has to include them:
 
 ```css
 /* Items are put in order of relevance with the CSS `order` property. */
@@ -176,13 +174,6 @@ Leave out the import and the parts render with no styles. Four things depend on 
 	position: absolute;
 	inset: 0 0 auto;
 	z-index: -1;
-}
-
-/* Cue's own icons have no size. */
-[data-cue-glyph],
-[data-cue-key-icon] {
-	width: 16px;
-	height: 16px;
 }
 
 /* The dialog covers the page. */
