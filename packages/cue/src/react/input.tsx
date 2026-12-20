@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { getItemDomId, useCueContext, useCueSnapshot } from "./context.js";
+import { isComposing } from "./dom/composition.js";
 import { UiGlyph } from "./key-icons.js";
 
 /** Props for `<Cue.Input>`. */
@@ -70,7 +71,7 @@ export function CueInput({
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
 		onKeyDown?.(event);
-		if (event.defaultPrevented) return;
+		if (event.defaultPrevented || isComposing(event.nativeEvent)) return;
 
 		if (event.key === "ArrowDown" || (event.ctrlKey && event.key === "n")) {
 			event.preventDefault();

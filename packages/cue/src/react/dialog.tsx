@@ -13,6 +13,7 @@ import {
 import { createPortal } from "react-dom";
 
 import { useCueContext, useCueSnapshot } from "./context.js";
+import { isComposing } from "./dom/composition.js";
 import { captureFocusRestore, trapFocusKeyDown } from "./dom/focus.js";
 import { lockBodyScroll } from "./dom/scroll-lock.js";
 import { attachSheetDrag } from "./dom/sheet-drag.js";
@@ -51,6 +52,16 @@ export type CueDialogProps = Omit<CueRootProps, "inDialog"> & {
 	overlayProps?: HTMLAttributes<HTMLDivElement> | undefined;
 };
 
+/**
+ * Matches a letter by the key it types. Layouts without Latin letters, such as Cyrillic or
+ * Greek, type something else there, so those match by the key's place on the keyboard.
+ */
+function matchesKey(event: KeyboardEvent, key: string): boolean {
+	const typed = event.key.toLowerCase();
+	if (typed === key) return true;
+	return typed.length === 1 && typed > "\u007f" && event.code === `Key${key.toUpperCase()}`;
+}
+
 type DialogSurfaceProps = {
 	children: ReactNode;
 	label: string;
@@ -84,11 +95,7 @@ function DialogSurface({
 		const key = shortcut.toLowerCase();
 
 		const onKeyDown = (event: KeyboardEvent): void => {
-			if (
-				event.key.toLowerCase() === key &&
-				(event.metaKey || event.ctrlKey) &&
-				!event.altKey
-			) {
+			if (matchesKey(event, key) && (event.metaKey || event.ctrlKey) && !event.altKey) {
 				event.preventDefault();
 				store.toggleOpen();
 			}
@@ -123,7 +130,7 @@ function DialogSurface({
 		});
 
 		const onKeyDown = (event: KeyboardEvent): void => {
-			if (event.key === "Escape") {
+			if (event.key === "Escape" && !isComposing(event)) {
 				event.preventDefault();
 				store.setOpen(false);
 				return;
