@@ -147,6 +147,8 @@ export function CueList({
 		store.setItemOrder(mounted.toSorted((a, b) => (follows(a, b) ? -1 : 1)));
 	}, [children, snap.visibleIds, snap.filtering, itemElements, store]);
 
+	// Any change can move the rows (a loading row above them, a group reordered), so the highlight is
+	// placed again on every snapshot, not only when the active item changes.
 	useIsomorphicLayoutEffect(() => {
 		const indicator = highlightRef.current;
 		const list = listRef.current;
@@ -204,15 +206,7 @@ export function CueList({
 			void indicator.offsetHeight;
 			indicator.style.transition = "";
 		}
-	}, [
-		snap.activeId,
-		snap.visibleIds,
-		snap.activePageId,
-		snap.open,
-		inDialog,
-		itemElements,
-		hoveredIdRef,
-	]);
+	}, [snap, inDialog, itemElements, hoveredIdRef]);
 
 	const handleThumbPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
 		const list = listRef.current;

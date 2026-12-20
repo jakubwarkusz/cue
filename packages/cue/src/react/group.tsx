@@ -11,7 +11,13 @@ import {
 	useId,
 } from "react";
 
-import { GroupContext, PageContext, useCueContext, useCueSnapshot } from "./context.js";
+import {
+	GroupContext,
+	isAwaitingItems,
+	PageContext,
+	useCueContext,
+	useCueSnapshot,
+} from "./context.js";
 
 /** Props for `<Cue.Group>`. */
 export type CueGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "id"> & {
@@ -55,7 +61,10 @@ export function CueGroup({
 		});
 	}, [store, groupId, headingText, pageId, forceMount]);
 
-	const isVisible = snap.visibleGroups.has(groupId) || forceMount === true;
+	const isVisible =
+		snap.visibleGroups.has(groupId) ||
+		forceMount === true ||
+		isAwaitingItems(store, snap, pageId);
 
 	// The group with the best match comes first while a query narrows the list.
 	const rank = snap.filtering ? snap.groupRanks.get(groupId) : undefined;

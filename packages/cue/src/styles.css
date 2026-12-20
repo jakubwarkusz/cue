@@ -333,6 +333,14 @@
 	color: var(--cue-muted);
 }
 
+/*
+ * In the dialog the list keeps the wheel to itself. A list in the page leaves it alone, or the
+ * page would stop scrolling under the pointer even when the list has nothing to scroll.
+ */
+[data-cue-overlay] [data-cue-list] {
+	overscroll-behavior-y: contain;
+}
+
 [data-cue-list-wrapper] {
 	position: relative;
 	display: flex;
@@ -349,7 +357,6 @@
 	min-height: 0;
 	max-height: var(--cue-list-max-height);
 	overflow-y: auto;
-	overscroll-behavior-y: contain;
 	touch-action: pan-y;
 	padding: 8px;
 	scrollbar-width: none;

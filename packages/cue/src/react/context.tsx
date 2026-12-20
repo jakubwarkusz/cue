@@ -84,6 +84,21 @@ export function useCueSnapshot(): CueSnapshot {
 	return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
 }
 
+/**
+ * True while the items of the shown page have rendered but not registered yet: on the server, while
+ * hydrating and on the first client render. Items and groups show as they will with no query, so an
+ * inline palette is there on first paint instead of appearing a frame later.
+ */
+export function isAwaitingItems(
+	store: CueStore,
+	snap: CueSnapshot,
+	pageId: string | undefined,
+): boolean {
+	if (snap.query.trim() !== "" || pageId !== snap.activePageId) return false;
+	for (const _ of store.getItems()) return false;
+	return true;
+}
+
 /** Computes the deterministic DOM `id` for a registered item option. */
 export function getItemDomId(prefix: string, itemId: string): string {
 	return `${prefix}-${itemId}`;

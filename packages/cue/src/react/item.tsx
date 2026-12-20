@@ -195,7 +195,12 @@ export function CueItem({
 		[itemId, label],
 	);
 
-	const isVisible = snap.matches.has(itemId);
+	// An item the store doesn't know yet has only just rendered: with no query it will show.
+	const isVisible =
+		snap.matches.has(itemId) ||
+		(store.getItem(itemId) === undefined &&
+			snap.query.trim() === "" &&
+			pageId === snap.activePageId);
 	if (!isVisible) return null;
 
 	const isActive = snap.activeId === itemId;

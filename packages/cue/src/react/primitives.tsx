@@ -6,10 +6,11 @@ import {
 	type HTMLAttributes,
 	type ReactElement,
 	type ReactNode,
+	useContext,
 	useSyncExternalStore,
 } from "react";
 
-import { useCueContext, useCueSnapshot } from "./context.js";
+import { isAwaitingItems, PageContext, useCueContext, useCueSnapshot } from "./context.js";
 import { isApple } from "./dom/hotkeys.js";
 import { renderKeyGlyph } from "./key-icons.js";
 
@@ -23,8 +24,12 @@ export function CueEmpty({
 	children = "No results found.",
 	...rest
 }: CueEmptyProps): ReactElement | null {
+	const { store } = useCueContext("Cue.Empty");
+	const pageId = useContext(PageContext);
 	const snap = useCueSnapshot();
 	if (snap.filteredCount > 0 || snap.loading) return null;
+	// Before the items register there is nothing to call empty yet.
+	if (isAwaitingItems(store, snap, pageId)) return null;
 
 	return (
 		<div role="status" aria-live="polite" data-cue-empty="" {...rest}>
