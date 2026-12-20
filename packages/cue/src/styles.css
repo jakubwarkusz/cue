@@ -49,6 +49,12 @@
 		0 24px 64px -12px color-mix(in oklch, #000000 60%, transparent), 0 0 0 1px var(--cue-ring);
 }
 
+/* Sizes include padding and borders, also in apps without a CSS reset. */
+:where([data-cue-root], [data-cue-overlay]),
+:where([data-cue-root], [data-cue-overlay]) :where(*, ::before, ::after) {
+	box-sizing: border-box;
+}
+
 @keyframes cue-overlay-in {
 	from {
 		opacity: 0;
