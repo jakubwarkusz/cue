@@ -103,11 +103,3 @@
 		transition: none;
 	}
 }
-
-/*
- * A palette in the page leaves the wheel to the page. Cue 0.3.0, which @wrksz/docs bundles,
- * still keeps it inside the list; this goes once the docs pick up the fix.
- */
-[data-preview] [data-cue-list] {
-	overscroll-behavior-y: auto;
-}
