@@ -11,7 +11,7 @@
 ![react 18 and 19](./.github/images/badges/react.svg)
 ![typescript 5.9 or newer](./.github/images/badges/typescript.svg)
 
-A command palette for React. It opens with <kbd>⌘</kbd> <kbd>K</kbd>, finds commands by a few letters of their name, and looks finished before you write any CSS. No runtime dependencies, about 12 kB gzipped.
+A command palette for React. It opens with <kbd>⌘</kbd> <kbd>K</kbd>, finds commands by a few letters of their name, and looks finished before you write any CSS. No runtime dependencies.
 
 ```bash
 pnpm add @wrksz/cue
