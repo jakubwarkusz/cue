@@ -87,7 +87,7 @@ export function CueList({
 	style,
 	...rest
 }: CueListProps): ReactElement {
-	const { listId, itemElements } = useCueContext("Cue.List");
+	const { store, listId, itemElements } = useCueContext("Cue.List");
 	const snap = useCueSnapshot();
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const highlightRef = useRef<HTMLSpanElement | null>(null);
@@ -121,6 +121,23 @@ export function CueList({
 			if (scrollTimerRef.current !== null) clearTimeout(scrollTimerRef.current);
 		};
 	}, []);
+
+	// Items register in the order they mount, which drifts from the screen when results are
+	// inserted, moved or renamed. Read the order back from the DOM so the arrow keys follow it.
+	useIsomorphicLayoutEffect(() => {
+		if (snap.filtering) return;
+		const mounted = snap.visibleIds.filter((id) => itemElements.has(id));
+		const follows = (a: string, b: string): boolean => {
+			const first = itemElements.get(a);
+			const second = itemElements.get(b);
+			if (!first || !second) return true;
+			return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_PRECEDING) === 0;
+		};
+		if (mounted.every((id, index) => index === 0 || follows(mounted[index - 1] ?? id, id))) {
+			return;
+		}
+		store.setItemOrder(mounted.toSorted((a, b) => (follows(a, b) ? -1 : 1)));
+	}, [children, snap.visibleIds, snap.filtering, itemElements, store]);
 
 	useIsomorphicLayoutEffect(() => {
 		const indicator = highlightRef.current;

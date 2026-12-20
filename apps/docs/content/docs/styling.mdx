@@ -156,7 +156,8 @@ Or pass a class:
 Leave out the import and the parts render with no styles. Three things depend on CSS, so your own has to include them:
 
 ```css
-/* Items are put in order of relevance with the CSS `order` property. */
+/* Groups and items are put in order of relevance with the CSS `order` property. */
+[data-cue-list],
 [data-cue-group-items] {
 	display: flex;
 	flex-direction: column;

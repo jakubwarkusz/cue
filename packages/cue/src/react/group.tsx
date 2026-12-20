@@ -33,6 +33,7 @@ export function CueGroup({
 	heading,
 	id: explicitId,
 	forceMount,
+	style,
 	...rest
 }: CueGroupProps): ReactElement {
 	const autoId = useId();
@@ -56,6 +57,9 @@ export function CueGroup({
 
 	const isVisible = snap.visibleGroups.has(groupId) || forceMount === true;
 
+	// The group with the best match comes first while a query narrows the list.
+	const rank = snap.filtering ? snap.groupRanks.get(groupId) : undefined;
+
 	return (
 		<GroupContext value={groupId}>
 			<div
@@ -64,6 +68,7 @@ export function CueGroup({
 				hidden={!isVisible}
 				data-cue-group=""
 				data-hidden={isVisible ? undefined : ""}
+				style={rank === undefined ? style : { order: rank, ...style }}
 				{...rest}
 			>
 				{heading && (

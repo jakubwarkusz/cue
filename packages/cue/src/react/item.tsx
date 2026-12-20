@@ -157,7 +157,8 @@ export function CueItem({
 	if (!isVisible) return null;
 
 	const isActive = snap.activeId === itemId;
-	const rankIndex = snap.query.trim().length > 0 ? snap.visibleIds.indexOf(itemId) : -1;
+	// Sorted by relevance while a query narrows the list; otherwise the JSX order stands.
+	const rank = snap.filtering ? snap.matches.get(itemId)?.rank : undefined;
 
 	const handleMouseMove = (event: MouseEvent<HTMLDivElement>): void => {
 		onMouseMove?.(event);
@@ -191,7 +192,7 @@ export function CueItem({
 				data-disabled={disabled ? "" : undefined}
 				onMouseMove={handleMouseMove}
 				onClick={handleClick}
-				style={rankIndex >= 0 ? { order: rankIndex, ...style } : style}
+				style={rank === undefined ? style : { order: rank, ...style }}
 				{...rest}
 			>
 				{children ?? label}

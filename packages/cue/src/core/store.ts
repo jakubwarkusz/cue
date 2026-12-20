@@ -12,6 +12,7 @@ import type {
 
 const EMPTY_MATCHES: ReadonlyMap<string, CueMatchEntry> = new Map();
 const EMPTY_GROUPS: ReadonlySet<string> = new Set();
+const EMPTY_RANKS: ReadonlyMap<string, number> = new Map();
 
 const SERVER_SNAPSHOT: CueSnapshot = {
 	open: false,
@@ -23,6 +24,8 @@ const SERVER_SNAPSHOT: CueSnapshot = {
 	visibleIds: [],
 	matches: EMPTY_MATCHES,
 	visibleGroups: EMPTY_GROUPS,
+	filtering: false,
+	groupRanks: EMPTY_RANKS,
 	filteredCount: 0,
 };
 
@@ -41,6 +44,8 @@ export type CueStore = {
 	getItem(id: string): CueItemRecord | undefined;
 	/** Registers or updates a group. Returns an unregister callback. */
 	registerGroup(group: CueGroupRecord): () => void;
+	/** Puts the given items in this order when no query sorts them. */
+	setItemOrder(ids: readonly string[]): void;
 
 	/** Opens or closes the command surface. */
 	setOpen(open: boolean): void;
@@ -114,7 +119,7 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 			if (item.pageId !== activePageId) continue;
 
 			if (!isFiltering || item.forceMount) {
-				const entry: CueMatchEntry = { id: item.id, score: 1, ranges: [] };
+				const entry: CueMatchEntry = { id: item.id, score: 1, ranges: [], rank: 0 };
 				matches.set(item.id, entry);
 				ranked.push({
 					id: item.id,
@@ -132,6 +137,7 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 				id: item.id,
 				score: result.score,
 				ranges: result.ranges,
+				rank: 0,
 			});
 			ranked.push({
 				id: item.id,
@@ -149,16 +155,32 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 			ranked.sort((a, b) => a.order - b.order);
 		}
 
-		const visibleIds = ranked.map((entry) => entry.id);
+		// A group stays together on screen and sits where its best item ranks, so the order
+		// for the keyboard has to be flattened group by group too.
+		const blocks = new Map<string, string[]>();
+		for (const { id } of ranked) {
+			const groupId = items.get(id)?.groupId;
+			const key = groupId === undefined ? `item:${id}` : `group:${groupId}`;
+			const block = blocks.get(key);
+			if (block) block.push(id);
+			else blocks.set(key, [id]);
+		}
+		const visibleIds = [...blocks.values()].flat();
 
 		const visibleGroups = new Set<string>();
-		for (const id of visibleIds) {
+		const groupRanks = new Map<string, number>();
+		for (const [rank, id] of visibleIds.entries()) {
+			const match = matches.get(id);
+			if (match) match.rank = rank;
 			const groupId = items.get(id)?.groupId;
-			if (groupId !== undefined) visibleGroups.add(groupId);
+			if (groupId === undefined) continue;
+			visibleGroups.add(groupId);
+			if (!groupRanks.has(groupId)) groupRanks.set(groupId, rank);
 		}
 		for (const group of groups.values()) {
 			if (group.pageId === activePageId && group.forceMount) {
 				visibleGroups.add(group.id);
+				if (!groupRanks.has(group.id)) groupRanks.set(group.id, visibleIds.length);
 			}
 		}
 
@@ -178,6 +200,8 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 			visibleIds,
 			matches,
 			visibleGroups,
+			filtering: isFiltering,
+			groupRanks,
 			filteredCount: visibleIds.length,
 		};
 	}
@@ -243,6 +267,19 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 				groups.delete(group.id);
 				commit(false);
 			};
+		},
+
+		setItemOrder(ids: readonly string[]): void {
+			const known = ids.filter((id) => itemOrder.has(id));
+			const orders = known.map((id) => itemOrder.get(id) ?? 0).toSorted((a, b) => a - b);
+			let changed = false;
+			for (const [index, id] of known.entries()) {
+				const order = orders[index] ?? 0;
+				if (itemOrder.get(id) === order) continue;
+				itemOrder.set(id, order);
+				changed = true;
+			}
+			if (changed) commit(false);
 		},
 
 		setOpen(nextOpen: boolean): void {

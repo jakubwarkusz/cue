@@ -50,8 +50,10 @@ export function CueLoading({
 /** Props for `<Cue.Separator>`. */
 export type CueSeparatorProps = HTMLAttributes<HTMLHRElement>;
 
-/** Visual divider between groups or sections. */
-export function CueSeparator(props: CueSeparatorProps): ReactElement {
+/** Visual divider between groups. Hidden while a query sorts the list, as groups then move. */
+export function CueSeparator(props: CueSeparatorProps): ReactElement | null {
+	const snap = useCueSnapshot();
+	if (snap.filtering) return null;
 	return <hr data-cue-separator="" {...props} />;
 }
 

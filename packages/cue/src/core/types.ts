@@ -62,6 +62,8 @@ export type CueMatchEntry = {
 	score: number;
 	/** Highlight ranges inside the item's `label`. */
 	ranges: readonly CueMatchRange[];
+	/** Position of the item on screen, counted across groups. */
+	rank: number;
 };
 
 /** Immutable state snapshot exposed to React via `useSyncExternalStore`. */
@@ -78,12 +80,16 @@ export type CueSnapshot = {
 	pages: readonly CuePageEntry[];
 	/** Active page identifier (`pages.at(-1)?.id`), or `undefined` on the root page. */
 	activePageId: string | undefined;
-	/** Ordered list of visible item IDs for the current page and query. */
+	/** Visible item IDs for the current page and query, in the order they appear on screen. */
 	visibleIds: readonly string[];
 	/** Per-item match metadata (score and highlight ranges) for visible items. */
 	matches: ReadonlyMap<string, CueMatchEntry>;
 	/** Set of group IDs that currently have at least one visible item (or `forceMount`). */
 	visibleGroups: ReadonlySet<string>;
+	/** Whether a query is narrowing the list, so items and groups are sorted by relevance. */
+	filtering: boolean;
+	/** Position of each visible group on screen: the rank of its best item. */
+	groupRanks: ReadonlyMap<string, number>;
 	/** Total number of visible items. */
 	filteredCount: number;
 };
