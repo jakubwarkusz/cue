@@ -79,7 +79,7 @@ export type CueStore = {
 	/** Sets how much items move up in search, from `0` to `1` by `recentKey`. */
 	setBoosts(boosts: ReadonlyMap<string, number>): void;
 
-	/** Pushes a nested page onto the navigation stack and clears the query. */
+	/** Pushes a nested page onto the navigation stack and clears the query. A page already on the stack is gone back to instead. */
 	pushPage(page: CuePageEntry): void;
 	/** Pops the top page from the navigation stack and clears the query. Returns `true` when popped. */
 	popPage(): boolean;
@@ -386,7 +386,9 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 		},
 
 		pushPage(page: CuePageEntry): void {
-			pages = [...pages, page];
+			// A page already on the stack is gone back to, so pressing a shortcut again stacks nothing.
+			const open = pages.findIndex((entry) => entry.id === page.id);
+			pages = open === -1 ? [...pages, page] : [...pages.slice(0, open), page];
 			const queryChanged = query !== "";
 			query = "";
 			commit(true);

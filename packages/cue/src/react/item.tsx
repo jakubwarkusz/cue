@@ -124,10 +124,9 @@ export function CueItem({
 	const handleSelect = useCallback(() => {
 		if (disabled) return;
 		if (recentKey !== undefined) store.notifySelect(recentKey);
-		const pagesBefore = store.getSnapshot().pages.length;
+		const pagesBefore = store.getSnapshot().pages;
 		onSelectRef.current?.();
-		const pagesAfter = store.getSnapshot().pages.length;
-		if (pagesAfter !== pagesBefore) {
+		if (store.getSnapshot().pages !== pagesBefore) {
 			// The item opened a page, so keep the dialog open, or open it for a shortcut.
 			if (inDialog) store.setOpen(true);
 		} else if (shouldClose) {

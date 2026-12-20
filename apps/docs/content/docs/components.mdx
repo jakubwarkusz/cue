@@ -263,7 +263,7 @@ State and actions for any component inside `Cue.Root` or `Cue.Dialog`.
 | `loading` | Whether results are loading |
 | `activeId`, `setActiveId(id)` | The highlighted item |
 | `pages`, `activePageId` | The open pages, and the one on top; `activePageId` is `undefined` on the root page |
-| `pushPage({ id, label })` | Opens a page and clears the query |
+| `pushPage({ id, label })` | Opens a page and clears the query. A page already open is gone back to |
 | `popPage()` | Goes back one page; returns `true` if there was one |
 | `resetPages()` | Goes back to the root page |
 | `filteredCount` | How many items match the query |
