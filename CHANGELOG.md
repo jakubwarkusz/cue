@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- *(cue)* Run items from their shortcut ([323960b](https://github.com/jakubwarkusz/cue/commit/323960b4f1da491b112743a9df95d0a9cfa3464a))
+- *(cue)* Add Cue.Recent ([b908bfb](https://github.com/jakubwarkusz/cue/commit/b908bfb99f3c8cdbbfaf72edef9d3102a9f4f88a))
+- *(cue)* Open instantly from the keyboard ([a2d4143](https://github.com/jakubwarkusz/cue/commit/a2d4143fafff9b2f8823f090f5e61ad823591a56))
+- *(docs)* Add features to the home page ([aba4c8a](https://github.com/jakubwarkusz/cue/commit/aba4c8a1c2bd27aafd72f5e7959b5929495b7609))
+
+### Fixed
+
+- *(cue)* Keep the first item active until one is picked ([8668b76](https://github.com/jakubwarkusz/cue/commit/8668b7635c38218564bcdfd4479f16e6b57dd8f4))
+- *(cue)* Keep the rows around the active one in view ([175b4a3](https://github.com/jakubwarkusz/cue/commit/175b4a3909270a1db6c9faa93bb4a3f54ff5aea3))
+- *(cue)* Go back to a page that is already open ([f90b5b7](https://github.com/jakubwarkusz/cue/commit/f90b5b7ec2e92727126acc3d6cf90e9fac0aae2d))
+- *(cue)* Give the clear button a 40px target and press state ([448157b](https://github.com/jakubwarkusz/cue/commit/448157bdf7bf37f889f1e06e5a3c8dd33396b673))
+
+### Documentation
+
+- Drop the bundle size from the readme ([ab11fe8](https://github.com/jakubwarkusz/cue/commit/ab11fe853d80ff36c8b2a37e4ab30a7799718926))
+- Refresh the readme banner ([4395f0c](https://github.com/jakubwarkusz/cue/commit/4395f0cd54031bbc9ebabdf1d6f88a11fd5bcdd9))
+
 ## [0.2.2] - 2026-12-20
 
 ### Added
@@ -94,6 +115,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([708ee13](https://github.com/jakubwarkusz/cue/commit/708ee13fa4bdfc8a3ad1c440893c3717c5290c40))
 
+[0.3.0]: https://github.com/jakubwarkusz/cue/compare/v0.2.2..v0.3.0
 [0.2.2]: https://github.com/jakubwarkusz/cue/compare/v0.2.1..v0.2.2
 [0.2.1]: https://github.com/jakubwarkusz/cue/compare/v0.2.0..v0.2.1
 [0.2.0]: https://github.com/jakubwarkusz/cue/compare/v0.1.2..v0.2.0
