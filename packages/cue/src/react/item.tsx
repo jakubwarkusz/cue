@@ -21,6 +21,7 @@ import {
 	ItemContext,
 	type ItemContextValue,
 	PageContext,
+	RecentContext,
 	useCueContext,
 	useCueSnapshot,
 } from "./context.js";
@@ -88,10 +89,13 @@ export function CueItem({
 	const itemId = explicitId ?? autoId;
 	const label = explicitLabel ?? (typeof children === "string" ? children : "");
 
-	const { store, itemIdPrefix, inDialog, itemElements, lastPointerRef } =
+	const { store, itemIdPrefix, inDialog, itemElements, itemContents, lastPointerRef } =
 		useCueContext("Cue.Item");
 	const pageId = useContext(PageContext);
 	const groupId = useContext(GroupContext);
+	const isRepeat = useContext(RecentContext);
+	// Ids made by React change between renders of the app, so those items go by their label.
+	const recentKey = isRepeat ? undefined : (explicitId ?? (label === "" ? undefined : label));
 	const snap = useCueSnapshot();
 
 	const onSelectRef = useRef(onSelect);
@@ -112,6 +116,7 @@ export function CueItem({
 
 	const handleSelect = useCallback(() => {
 		if (disabled) return;
+		if (recentKey !== undefined) store.notifySelect(recentKey);
 		const pagesBefore = store.getSnapshot().pages.length;
 		onSelectRef.current?.();
 		const pagesAfter = store.getSnapshot().pages.length;
@@ -121,7 +126,22 @@ export function CueItem({
 		} else if (shouldClose) {
 			store.setOpen(false);
 		}
-	}, [disabled, shouldClose, inDialog, store]);
+	}, [disabled, shouldClose, inDialog, recentKey, store]);
+
+	// Runs before the registration below, so the content is there when the list updates.
+	useEffect(() => {
+		if (recentKey === undefined) return;
+		itemContents.set(recentKey, {
+			id: itemId,
+			props: { ...rest, style, children, shortcut, enterHint },
+		});
+	});
+	useEffect(() => {
+		if (recentKey === undefined) return;
+		return () => {
+			if (itemContents.get(recentKey)?.id === itemId) itemContents.delete(recentKey);
+		};
+	}, [itemContents, recentKey, itemId]);
 
 	useEffect(() => {
 		return store.registerItem({
@@ -134,7 +154,8 @@ export function CueItem({
 			forceMount,
 			priority,
 			onSelect: handleSelect,
-			shortcut,
+			shortcut: isRepeat ? undefined : shortcut,
+			recentKey,
 		});
 	}, [
 		store,
@@ -148,6 +169,8 @@ export function CueItem({
 		priority,
 		handleSelect,
 		shortcut,
+		isRepeat,
+		recentKey,
 	]);
 
 	const assignRef = useCallback(

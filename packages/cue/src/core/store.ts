@@ -12,6 +12,9 @@ import type {
 
 const EMPTY_MATCHES: ReadonlyMap<string, CueMatchEntry> = new Map();
 const EMPTY_GROUPS: ReadonlySet<string> = new Set();
+/** The most a command that is used often moves up in search. */
+const MAX_BOOST = 0.1;
+
 const EMPTY_RANKS: ReadonlyMap<string, number> = new Map();
 
 const SERVER_SNAPSHOT: CueSnapshot = {
@@ -69,6 +72,13 @@ export type CueStore = {
 	/** Invokes `onSelect` on the currently active item, if any. Returns `true` when invoked. */
 	selectActive(): boolean;
 
+	/** Tells `subscribeSelect` listeners that the item with this `recentKey` was used. */
+	notifySelect(recentKey: string): void;
+	/** Calls the listener with the `recentKey` of each used item. Returns an unsubscribe function. */
+	subscribeSelect(listener: (recentKey: string) => void): () => void;
+	/** Sets how much items move up in search, from `0` to `1` by `recentKey`. */
+	setBoosts(boosts: ReadonlyMap<string, number>): void;
+
 	/** Pushes a nested page onto the navigation stack and clears the query. */
 	pushPage(page: CuePageEntry): void;
 	/** Pops the top page from the navigation stack and clears the query. Returns `true` when popped. */
@@ -88,6 +98,7 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 	const items = new Map<string, CueItemRecord>();
 	const itemOrder = new Map<string, number>();
 	const groups = new Map<string, CueGroupRecord>();
+	const selectListeners = new Set<(recentKey: string) => void>();
 
 	let nextOrder = 0;
 	let loop = initialOptions.loop ?? true;
@@ -104,6 +115,7 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 	let activeId: string | undefined;
 	/** Whether someone picked the active item. Until then the first one stays active. */
 	let activePicked = false;
+	let boosts: ReadonlyMap<string, number> = new Map();
 
 	let snapshot: CueSnapshot = computeSnapshot(false);
 
@@ -137,15 +149,18 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 			const result = filter(item, trimmedQuery);
 			if (result.score <= 0) continue;
 
+			const boost = item.recentKey === undefined ? 0 : (boosts.get(item.recentKey) ?? 0);
+			const score = result.score * (1 + boost * MAX_BOOST);
+
 			matches.set(item.id, {
 				id: item.id,
-				score: result.score,
+				score,
 				ranges: result.ranges,
 				rank: 0,
 			});
 			ranked.push({
 				id: item.id,
-				score: result.score,
+				score,
 				priority: item.priority ?? 0,
 				order: itemOrder.get(item.id) ?? 0,
 			});
@@ -266,6 +281,22 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 
 		getItems(): Iterable<CueItemRecord> {
 			return items.values();
+		},
+
+		notifySelect(recentKey: string): void {
+			for (const listener of selectListeners) listener(recentKey);
+		},
+
+		subscribeSelect(listener: (recentKey: string) => void): () => void {
+			selectListeners.add(listener);
+			return () => {
+				selectListeners.delete(listener);
+			};
+		},
+
+		setBoosts(nextBoosts: ReadonlyMap<string, number>): void {
+			boosts = nextBoosts;
+			if (snapshot.filtering) commit(false);
 		},
 
 		registerGroup(group: CueGroupRecord): () => void {

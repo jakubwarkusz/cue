@@ -34,6 +34,8 @@ export type CueItemRecord = {
 	onSelect?: (() => void) | undefined;
 	/** Keys that run the item from anywhere on the page, e.g. `"mod+shift+c"`. */
 	shortcut?: string | undefined;
+	/** Name the item is remembered by in `<Cue.Recent>`. */
+	recentKey?: string | undefined;
 };
 
 /** Metadata registered for a logical group of items. */

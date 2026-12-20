@@ -49,5 +49,7 @@ export {
 	CueSeparator,
 	CueShortcut,
 } from "./react/primitives.js";
+export type { CueRecentProps } from "./react/recent.js";
+export { CueRecent } from "./react/recent.js";
 export type { CueRootProps } from "./react/root.js";
 export { CueRoot } from "./react/root.js";

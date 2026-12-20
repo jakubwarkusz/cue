@@ -1,9 +1,26 @@
 "use client";
 
-import { type Context, createContext, useContext, useSyncExternalStore } from "react";
+import {
+	type Context,
+	createContext,
+	type HTMLAttributes,
+	type ReactNode,
+	useContext,
+	useSyncExternalStore,
+} from "react";
 
 import type { CueStore } from "../core/store.js";
 import type { CuePageEntry, CueSnapshot } from "../core/types.js";
+
+/** What an item draws, so `<Cue.Recent>` can show the same thing again. */
+export type ItemContent = {
+	id: string;
+	props: Omit<HTMLAttributes<HTMLDivElement>, "id" | "onSelect"> & {
+		children?: ReactNode | undefined;
+		shortcut?: string | undefined;
+		enterHint?: boolean | undefined;
+	};
+};
 
 /** Internal runtime context shared across all Cue primitives inside a `Cue.Root`. */
 export type CueContextValue = {
@@ -15,6 +32,8 @@ export type CueContextValue = {
 	inDialog: boolean;
 	/** DOM elements of mounted items, used for sliding highlight measurement and `scrollIntoView`. */
 	itemElements: Map<string, HTMLElement>;
+	/** Contents of mounted items by `recentKey`. */
+	itemContents: Map<string, ItemContent>;
 	/** Ref to the mounted `Cue.Input` element for automatic focus management. */
 	inputRef: { current: HTMLInputElement | null };
 	/** Last pointer coordinates, used to ignore accidental hover events caused by keyboard scrolling. */
@@ -34,6 +53,9 @@ export const PageContext: Context<string | undefined> = createContext<string | u
 export const GroupContext: Context<string | undefined> = createContext<string | undefined>(
 	undefined,
 );
+
+/** Whether the items inside repeat commands that are already in the list. */
+export const RecentContext: Context<boolean> = createContext<boolean>(false);
 
 /** Context providing the enclosing `<Cue.Item>` identity for `<Cue.Highlight>`. */
 export type ItemContextValue = {

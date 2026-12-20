@@ -19,6 +19,7 @@ export function CommandMenu() {
 			<Cue.List>
 				<Cue.Loading />
 				<Cue.Empty />
+				<Cue.Recent />
 				<Cue.Group heading="Actions">
 					<Cue.Item label="Copy link" shortcut="mod+shift+c" onSelect={() => {}}>
 						<Cue.Highlight />
@@ -147,6 +148,23 @@ Your components inside the dialog then render and run their effects while it is 
 Search ignores case and accents, so `lodz` finds *Łódź*, `strasse` finds *Straße* and `отчет` finds *Отчёт*. Hebrew points and Arabic vowel signs are optional too, full-width letters match regular ones, and hiragana matches katakana. A label with the same accents as the query ranks higher.
 
 For anything beyond that, such as a romanised name for a Japanese label, add it to `keywords`.
+
+## Recent
+
+The commands someone used last, as a group you place at the top of the list. It shows while the search is empty.
+
+<AutoTypeTable name="CueRecentProps" only="heading, limit, storageKey" />
+
+```tsx
+<Cue.List>
+	<Cue.Recent />
+	<Cue.Group heading="Actions">{/* ... */}</Cue.Group>
+</Cue.List>
+```
+
+Each entry looks and works like the original item. Commands that are used often also rank a little higher in search. Items are remembered by their `id`, or by their `label` when they have none, so give an `id` to items whose label changes or is translated.
+
+The list is kept in `localStorage`. Items from a `Cue.Page` don't appear in it.
 
 ## Icon
 

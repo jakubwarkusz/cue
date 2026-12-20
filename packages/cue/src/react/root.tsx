@@ -13,7 +13,7 @@ import {
 
 import { type CueStore, createCueStore } from "../core/store.js";
 import type { CueFilter } from "../core/types.js";
-import { CueContext, type CueContextValue } from "./context.js";
+import { CueContext, type CueContextValue, type ItemContent } from "./context.js";
 import { matchesHotkey, parseHotkey } from "./dom/hotkeys.js";
 
 /** Props for `<Cue.Root>`. */
@@ -100,6 +100,7 @@ export function CueRoot({
 		}),
 	);
 	const [itemElements] = useState<Map<string, HTMLElement>>(() => new Map());
+	const [itemContents] = useState<Map<string, ItemContent>>(() => new Map());
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const lastPointerRef = useRef<{ x: number; y: number }>({ x: -1, y: -1 });
 
@@ -158,10 +159,11 @@ export function CueRoot({
 			itemIdPrefix: `${baseId}-item`,
 			inDialog,
 			itemElements,
+			itemContents,
 			inputRef,
 			lastPointerRef,
 		}),
-		[store, baseId, inDialog, itemElements],
+		[store, baseId, inDialog, itemElements, itemContents],
 	);
 
 	return (

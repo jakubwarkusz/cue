@@ -16,6 +16,7 @@ import {
 	CueSeparator,
 	CueShortcut,
 } from "./primitives.js";
+import { CueRecent } from "./recent.js";
 import { CueRoot } from "./root.js";
 
 /** Compound namespace exposing all `@wrksz/cue` React primitives. */
@@ -26,6 +27,7 @@ export const Cue: {
 	readonly List: typeof CueList;
 	readonly Group: typeof CueGroup;
 	readonly Item: typeof CueItem;
+	readonly Recent: typeof CueRecent;
 	readonly Page: typeof CuePage;
 	readonly Breadcrumbs: typeof CueBreadcrumbs;
 	readonly Highlight: typeof CueHighlight;
@@ -42,6 +44,7 @@ export const Cue: {
 	List: CueList,
 	Group: CueGroup,
 	Item: CueItem,
+	Recent: CueRecent,
 	Page: CuePage,
 	Breadcrumbs: CueBreadcrumbs,
 	Highlight: CueHighlight,
