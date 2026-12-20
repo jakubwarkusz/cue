@@ -1,0 +1,92 @@
+---
+title: Quickstart
+description: Install @wrksz/cue and add a command palette to a React app.
+---
+
+Cue works with React 18 and 19. The steps below use the Next.js App Router; in another setup, skip the `"use client"` line and render the menu once near the root of your app.
+
+<AgentPrompt title="Set up cue with an AI agent">
+Hand this page to Claude Code, Codex or any coding agent working in your repository.
+
+```text
+Add a command palette with @wrksz/cue to this project by following {page}.
+
+Check the React version and whether the project uses Tailwind first. Put the menu in its own client component, fill it with this app's real pages and actions instead of placeholders, render it once in the root layout, then type-check and build.
+```
+</AgentPrompt>
+
+## Set it up by hand
+
+<Steps>
+
+### Install the package
+
+<Install package="@wrksz/cue" />
+
+### Write the menu
+
+Each `Cue.Item` is a command: `label` is what the search matches and `onSelect` runs when it is picked. The dialog closes after a pick on its own.
+
+```tsx title="src/components/command-menu.tsx"
+"use client";
+
+import { Cue } from "@wrksz/cue";
+import "@wrksz/cue/styles.css";
+import { useRouter } from "next/navigation";
+
+export function CommandMenu() {
+	const router = useRouter();
+
+	return (
+		<Cue.Dialog mobileSheet>
+			<Cue.Input placeholder="Type a command or search..." />
+			<Cue.List>
+				<Cue.Group heading="Go to">
+					<Cue.Item label="Settings" onSelect={() => router.push("/settings")}>
+						<Cue.Highlight />
+					</Cue.Item>
+					<Cue.Item label="Billing" onSelect={() => router.push("/billing")}>
+						<Cue.Highlight />
+					</Cue.Item>
+				</Cue.Group>
+				<Cue.Empty />
+			</Cue.List>
+			<Cue.Footer />
+		</Cue.Dialog>
+	);
+}
+```
+
+With Tailwind, import the stylesheet in your global CSS instead, so your classes win over it. [Styling](/docs/styling) shows how.
+
+### Render it once
+
+```tsx title="src/app/layout.tsx"
+import { CommandMenu } from "@/components/command-menu";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+	return (
+		<html lang="en">
+			<body>
+				{children}
+				<CommandMenu />
+			</body>
+		</html>
+	);
+}
+```
+
+### Open it
+
+Press <Kbd keys="mod+k" />. To open it from a button as well, control `open` yourself, as [Dialog](/docs/components#dialog) shows.
+
+</Steps>
+
+## Next
+
+<Cards>
+<Card title="Shortcuts" href="/docs/guides/shortcuts">Run a command with a key, also while the palette is closed.</Card>
+<Card title="Recent commands" href="/docs/guides/recent">Show what was used last at the top.</Card>
+<Card title="Nested pages" href="/docs/guides/pages">Let a command open a page of its own options.</Card>
+<Card title="Results from a server" href="/docs/guides/server">Search an API instead of a fixed list.</Card>
+</Cards>

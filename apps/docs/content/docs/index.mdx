@@ -3,35 +3,36 @@ title: Introduction
 description: An opinionated, zero-dependency omnibar and command palette for React.
 ---
 
-`@wrksz/cue` is an opinionated, zero-dependency omnibar and command palette for React. It ships a deterministic fuzzy scorer, keyboard-first navigation, nested command pages, and an optional drag-to-dismiss mobile bottom sheet.
+`@wrksz/cue` is a command palette for React. It opens with <Kbd keys="mod+k" />, finds commands by a few letters of their name, and looks finished before you write any CSS. It has no runtime dependencies.
 
-## Installation
+<Preview>
+<PaletteDemo />
 
-<Install package="@wrksz/cue" />
-
-## Basic usage
-
-```tsx title="src/components/command-menu.tsx"
-"use client";
-
-import { Cue } from "@wrksz/cue";
-import "@wrksz/cue/styles.css";
-
-export function CommandMenu() {
-	return (
-		<Cue.Dialog label="Command menu" mobileSheet>
-			<Cue.Input placeholder="Type a command or search..." />
-			<Cue.List label="Commands">
-				<Cue.Group id="actions" heading="Actions">
-					<Cue.Item id="docs" label="Open documentation" onSelect={() => {}}>
-						<Cue.Highlight />
-					</Cue.Item>
-				</Cue.Group>
-				<Cue.Empty>No results found.</Cue.Empty>
-			</Cue.List>
-		</Cue.Dialog>
-	);
-}
+```tsx title="command-menu.tsx"
+<Cue.Dialog>
+	<Cue.Input placeholder="Type a command or search..." />
+	<Cue.List>
+		<Cue.Group heading="Actions">
+			<Cue.Item label="Copy link" onSelect={copyLink}>
+				<Cue.Icon>
+					<CopyIcon />
+				</Cue.Icon>
+				<Cue.Highlight />
+			</Cue.Item>
+			{/* ... */}
+		</Cue.Group>
+		<Cue.Empty />
+	</Cue.List>
+	<Cue.Footer />
+</Cue.Dialog>
 ```
+</Preview>
 
-See [Components](/docs/components) for every part and its props, and [Styling](/docs/styling) to change the colours or follow your dark mode.
+The palette above is the real one, rendered in the page instead of a dialog.
+
+<Cards>
+<Card title="Quickstart" href="/docs/quickstart">Install it and add a palette to your app, by hand or with an AI agent.</Card>
+<Card title="Shortcuts" href="/docs/guides/shortcuts">Keys that run a command from anywhere on the page.</Card>
+<Card title="Styling" href="/docs/styling">Colours, sizes and dark mode through CSS variables.</Card>
+<Card title="Components" href="/docs/components">Every part of the palette and the props it takes.</Card>
+</Cards>

@@ -34,7 +34,7 @@ export function CommandMenu() {
 
 ## Dialog
 
-A modal palette. It opens with `⌘K` or `Ctrl+K`, traps focus, locks page scroll and gives focus back when it closes. It also takes every prop of [`Cue.Root`](#root).
+A modal palette. It opens with <Kbd keys="mod+k" />, traps focus, locks page scroll and gives focus back when it closes. It also takes every prop of [`Cue.Root`](#root).
 
 <AutoTypeTable name="CueDialogProps" only="shortcut, label, mobileSheet, keepMounted, closeOnBackdropClick, resetOnClose, container, overlayProps" />
 
@@ -63,13 +63,7 @@ The palette without a dialog, for a list that sits in the page. It holds the sta
 
 <AutoTypeTable name="CueRootProps" only="open, defaultOpen, onOpenChange, query, defaultQuery, onQueryChange, onActiveChange, loop, shouldFilter, filter, loading, label, store" />
 
-When results come from a server, turn off the built-in filter and pass `loading` while you wait:
-
-```tsx
-<Cue.Dialog query={query} onQueryChange={setQuery} shouldFilter={false} loading={isLoading}>
-	{/* ... */}
-</Cue.Dialog>
-```
+For results from an API, see [Results from a server](/docs/guides/server).
 
 ## Input
 
@@ -123,48 +117,13 @@ One command. Pass `label` whenever the children are more than plain text: it is 
 </Cue.Item>
 ```
 
-### Shortcuts
-
-`shortcut` draws the keys at the end of the item and runs it from anywhere on the page:
-
-```tsx
-<Cue.Item label="Copy link" shortcut="mod+shift+c" onSelect={copyLink}>
-	<Cue.Highlight />
-</Cue.Item>
-```
-
-`mod` is Command on Apple devices and Control elsewhere. Use `alt`, `shift`, `ctrl` and `cmd` for the other modifiers. A key without Command, Control or Alt, such as `"c"`, does nothing while someone is typing in a field.
-
-A closed dialog takes its items out of the page, and their shortcuts with them. Add `keepMounted` to keep both:
-
-```tsx
-<Cue.Dialog keepMounted>{/* ... */}</Cue.Dialog>
-```
-
-Your components inside the dialog then render and run their effects while it is closed. Items inside a `Cue.Page` have their shortcuts only while that page is open.
-
-### Languages
-
-Search ignores case and accents, so `lodz` finds *Łódź*, `strasse` finds *Straße* and `отчет` finds *Отчёт*. Hebrew points and Arabic vowel signs are optional too, full-width letters match regular ones, and hiragana matches katakana. A label with the same accents as the query ranks higher.
-
-For anything beyond that, such as a romanised name for a Japanese label, add it to `keywords`.
+`shortcut` binds keys to the item: see [Shortcuts](/docs/guides/shortcuts). How matching works with accents and other scripts is in [Search and languages](/docs/guides/search).
 
 ## Recent
 
-The commands someone used last, as a group you place at the top of the list. It shows while the search is empty.
+The commands used last, as a group at the top of the list. See [Recent commands](/docs/guides/recent).
 
 <AutoTypeTable name="CueRecentProps" only="heading, limit, storageKey" />
-
-```tsx
-<Cue.List>
-	<Cue.Recent />
-	<Cue.Group heading="Actions">{/* ... */}</Cue.Group>
-</Cue.List>
-```
-
-Each entry looks and works like the original item. Commands that are used often also rank a little higher in search. Items are remembered by their `id`, or by their `label` when they have none, so give an `id` to items whose label changes or is translated.
-
-The list is kept in `localStorage`. Items from a `Cue.Page` don't appear in it.
 
 ## Icon
 
@@ -194,7 +153,7 @@ Key badges at the end of an item or in the footer.
 
 `cmd`, `shift`, `alt`, `ctrl`, `enter`, `up`, `down` and `backspace` are drawn as icons. `mod` is Command on Apple devices and Control elsewhere. Any other key shows as the text you pass, and keyboards other than Apple's get the words `Ctrl` and `Alt`.
 
-This only draws the keys. To make them work, use [`shortcut`](#shortcuts) on the item.
+This only draws the keys. To make them work, use [`shortcut`](/docs/guides/shortcuts) on the item.
 
 ## Footer
 
@@ -213,30 +172,9 @@ The stylesheet hides the footer, and the Enter key on the active item, on touch 
 
 ## Page
 
-A nested list that replaces the root one. Open it with `pushPage` from [`useCue`](#usecue). The dialog stays open when an item opens a page.
+A nested list that replaces the root one, opened with `pushPage` from [`useCue`](#usecue). See [Nested pages](/docs/guides/pages).
 
 <AutoTypeTable name="CuePageProps" omit="children" />
-
-Root items show only on the root page, and items inside `Cue.Page` only while that page is open:
-
-```tsx
-function ThemeItems() {
-	const { pushPage } = useCue();
-
-	return (
-		<>
-			<Cue.Item
-				label="Change theme"
-				onSelect={() => pushPage({ id: "theme", label: "Theme" })}
-			/>
-			<Cue.Page id="theme">
-				<Cue.Item label="Light" onSelect={() => setTheme("light")} />
-				<Cue.Item label="Dark" onSelect={() => setTheme("dark")} />
-			</Cue.Page>
-		</>
-	);
-}
-```
 
 ## Breadcrumbs
 

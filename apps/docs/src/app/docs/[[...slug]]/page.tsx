@@ -3,6 +3,7 @@ import { pageMetadata } from "@wrksz/docs/seo";
 import { Prose, typography } from "@wrksz/docs/typography";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import * as demos from "../../../components/demos";
 import { site } from "../../../site";
 import { source } from "../../../source";
 
@@ -27,7 +28,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 		<DocsPage toc={page.data.toc === false ? [] : toc}>
 			<PageHeader source={source} page={page} />
 			<Prose className="mt-10">
-				<Body components={typography} />
+				<Body components={{ ...typography, ...demos }} />
 			</Prose>
 			<PageFooter source={source} page={page} />
 		</DocsPage>

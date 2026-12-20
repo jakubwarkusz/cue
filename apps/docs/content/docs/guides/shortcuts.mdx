@@ -1,0 +1,51 @@
+---
+title: Shortcuts
+description: Keys that draw on an item and run it from anywhere on the page.
+---
+
+`shortcut` on an item does two things: it draws the keys at the end of the row and runs the item when they are pressed anywhere on the page.
+
+<Preview>
+<ShortcutsDemo />
+
+```tsx title="command-menu.tsx"
+<Cue.Group heading="Actions">
+	<Cue.Item label="Copy link" shortcut="c" onSelect={copyLink}>
+		<Cue.Highlight />
+	</Cue.Item>
+	<Cue.Item label="Change theme" shortcut="t" onSelect={toggleTheme}>
+		<Cue.Highlight />
+	</Cue.Item>
+</Cue.Group>
+```
+</Preview>
+
+## Writing the keys
+
+Join keys with `+`. `mod` is Command on Apple devices and Control elsewhere, which is what most shortcuts want:
+
+```tsx
+<Cue.Item label="Copy link" shortcut="mod+shift+c" onSelect={copyLink} />
+```
+
+The other modifiers are `alt`, `shift`, `ctrl` and `cmd`. Keys match by the letter they type, so the shortcut works on other keyboard layouts too, and on a Polish keyboard <Kbd keys="alt+c" /> still types ć.
+
+A key without Command, Control or Alt, such as `"c"`, does nothing while someone is typing in a field.
+
+## While the palette is closed
+
+A closed dialog takes its items out of the page, and their shortcuts with them. Add `keepMounted` to keep both:
+
+```tsx
+<Cue.Dialog keepMounted>{/* ... */}</Cue.Dialog>
+```
+
+Your components inside the dialog then render and run their effects while it is closed. Items inside a [`Cue.Page`](/docs/guides/pages) have their shortcuts only while that page is open.
+
+## Only drawing keys
+
+`Cue.Shortcut` draws keys without binding them, for hints in the footer or keys your app handles itself:
+
+```tsx
+<Cue.Shortcut keys={["mod", "shift", "P"]} />
+```

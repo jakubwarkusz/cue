@@ -1,0 +1,16 @@
+---
+title: Mobile sheet
+description: Open the palette from the bottom of the screen on phones.
+---
+
+With `mobileSheet`, the dialog becomes a sheet on screens up to 640px wide: it rises from the bottom, stays above the keyboard and has a handle to drag it away.
+
+```tsx
+<Cue.Dialog mobileSheet>{/* ... */}</Cue.Dialog>
+```
+
+<Image src="/features/sheet-light.png" dark="/features/sheet-dark.png" alt="The palette as a sheet with a handle at the top" />
+
+Dragging it down about 100px closes it, and so does a quick flick down. Inside the list, the drag starts only once the list is scrolled to the top, so scrolling still works.
+
+On touch screens the stylesheet hides the footer, the Enter key on the active row and the shortcut keys, since there is no keyboard to press them on.

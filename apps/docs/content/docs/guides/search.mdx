@@ -1,0 +1,38 @@
+---
+title: Search and languages
+description: How the search matches, ranks and handles accents and other scripts.
+---
+
+The search is fuzzy: `chg` finds *Change theme*. It ignores case and accents, so `lodz` finds *Łódź* and `strasse` finds *Straße*.
+
+<Preview>
+<LanguagesDemo />
+
+```tsx title="command-menu.tsx"
+<Cue.Item label="Łódź office" onSelect={openOffice}>
+	<Cue.Highlight />
+</Cue.Item>
+```
+</Preview>
+
+## Other scripts
+
+Greek, Cyrillic, Hebrew and Arabic work the same way: `отчет` finds *Отчёт*, and Hebrew points and Arabic vowel signs are optional. Full-width letters match regular ones, and hiragana matches katakana. A label with the same accents as the query ranks higher.
+
+Typing with a Japanese, Chinese or Korean input method never runs a command by accident: <Kbd keys="enter" />, the arrows and <Kbd keys="esc" /> belong to the input method until the word is done.
+
+Cue doesn't romanise, so `settei` won't find *設定*. Add the romanised name to `keywords`:
+
+```tsx
+<Cue.Item label="設定" keywords={["settei", "settings"]} onSelect={openSettings} />
+```
+
+## Ranking
+
+Items match on `label` and `keywords`, never on text in the DOM. A match in the label counts more than one in `keywords`, a match at the start of a word ranks above one in the middle, and the group with the best match moves to the top. `priority` lifts an item above others that match as well:
+
+```tsx
+<Cue.Item label="Settings" priority={1} onSelect={openSettings} />
+```
+
+To replace the scorer, pass your own `filter` to `Cue.Root` or `Cue.Dialog`, or turn it off with `shouldFilter={false}` as in [Results from a server](/docs/guides/server).

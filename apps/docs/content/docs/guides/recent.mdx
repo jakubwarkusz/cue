@@ -1,0 +1,31 @@
+---
+title: Recent commands
+description: Show the commands used last at the top of the list.
+---
+
+`Cue.Recent` is a group of the commands someone used last. Put it first in the list. It shows while the search is empty and steps aside once they type.
+
+<Preview>
+<RecentDemo />
+
+```tsx title="command-menu.tsx"
+<Cue.List>
+	<Cue.Recent />
+	<Cue.Group heading="Actions">{/* ... */}</Cue.Group>
+</Cue.List>
+```
+</Preview>
+
+Each entry looks and works like the original item, with the same icon and shortcut. Commands used often also rank a little higher in search.
+
+<AutoTypeTable name="CueRecentProps" only="heading, limit, storageKey" />
+
+## How items are remembered
+
+By their `id`, or by their `label` when they have none. Give an `id` to items whose label changes or is translated, or their history starts over:
+
+```tsx
+<Cue.Item id="copy-link" label={t("copyLink")} onSelect={copyLink} />
+```
+
+The list lives in `localStorage` under `storageKey`, so it survives a reload. Commands your app no longer has drop out of it, and items inside a `Cue.Page` are never added.

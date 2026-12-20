@@ -1,0 +1,64 @@
+---
+title: Results from a server
+description: Search an API instead of a fixed list of commands.
+---
+
+When results come from a server, own the query, start a request whenever it changes, turn off the built-in filter and pass `loading` while you wait.
+
+<Preview>
+<ServerDemo />
+
+```tsx title="package-search.tsx"
+function PackageSearch() {
+	const [query, setQuery] = useState("");
+	const [results, setResults] = useState<string[]>([]);
+	const [loading, setLoading] = useState(false);
+	const request = useRef<AbortController | null>(null);
+
+	const changeQuery = (next: string) => {
+		setQuery(next);
+		// A newer query cancels the request still out for the old one.
+		request.current?.abort();
+		const controller = new AbortController();
+		request.current = controller;
+		setLoading(true);
+		search(next, controller.signal)
+			.then((found) => {
+				setResults(found);
+				setLoading(false);
+			})
+			.catch(() => {});
+	};
+
+	return (
+		<Cue.Dialog
+			query={query}
+			onQueryChange={changeQuery}
+			shouldFilter={false}
+			loading={loading}
+		>
+			<Cue.Input placeholder="Search packages..." />
+			<Cue.List>
+				<Cue.Loading />
+				<Cue.Empty />
+				{results.map((name) => (
+					<Cue.Item key={name} label={name} onSelect={() => open(name)}>
+						<Cue.Highlight />
+					</Cue.Item>
+				))}
+			</Cue.List>
+		</Cue.Dialog>
+	);
+}
+```
+</Preview>
+
+In the demo, `search` waits 400 ms and filters a short list, standing in for your API.
+
+## What each piece does
+
+- `shouldFilter={false}` shows the items you render as they are, in your order, instead of matching them against the query.
+- `loading` shows `Cue.Loading` and holds back `Cue.Empty` until the request is done.
+- The request starts in `onQueryChange`, and the `AbortController` cancels the one before it, so a slow answer can't replace a newer one.
+
+`Cue.Highlight` still marks the matched letters, so results look the same as local ones.

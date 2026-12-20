@@ -1,0 +1,45 @@
+---
+title: Nested pages
+description: Let a command open a page of its own options inside the palette.
+---
+
+A page replaces the list with its own items, such as the themes behind Change theme. Open one with `pushPage` from `useCue`.
+
+<Preview>
+<PagesDemo />
+
+```tsx title="theme-items.tsx"
+function ThemeItems() {
+	const { pushPage } = useCue();
+
+	return (
+		<>
+			<Cue.Item
+				label="Change theme..."
+				onSelect={() => pushPage({ id: "theme", label: "Theme" })}
+			/>
+			<Cue.Page id="theme">
+				<Cue.Item label="Light" onSelect={() => setTheme("light")} />
+				<Cue.Item label="Dark" onSelect={() => setTheme("dark")} />
+			</Cue.Page>
+		</>
+	);
+}
+```
+</Preview>
+
+Items outside any page show only on the root page, and items inside `Cue.Page` only while that page is open. The dialog stays open when an item opens a page.
+
+## Going back
+
+<Kbd keys="backspace" /> in the empty field goes back one page. `Cue.Breadcrumbs` shows the path with a button for each step, and renders nothing on the root page:
+
+```tsx
+<Cue.Dialog>
+	<Cue.Breadcrumbs rootLabel="Commands" />
+	<Cue.Input />
+	{/* ... */}
+</Cue.Dialog>
+```
+
+Opening a page that is already open goes back to it instead of stacking a copy, so a shortcut pressed twice leaves one page. The dialog returns to the root page when it closes; set `resetOnClose={false}` to keep it.
