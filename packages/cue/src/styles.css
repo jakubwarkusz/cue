@@ -229,8 +229,10 @@
 	transition: color 120ms ease;
 }
 
-[data-cue-crumb]:hover {
-	color: var(--cue-ink);
+@media (hover: hover) {
+	[data-cue-crumb]:hover {
+		color: var(--cue-ink);
+	}
 }
 
 [data-cue-crumb][data-current] {
@@ -280,6 +282,7 @@
 }
 
 [data-cue-clear] {
+	position: relative;
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;
@@ -294,12 +297,26 @@
 	cursor: pointer;
 	transition:
 		background-color 150ms ease,
-		color 150ms ease;
+		color 150ms ease,
+		transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-[data-cue-clear]:hover {
-	background: var(--cue-surface);
-	color: var(--cue-ink);
+/* A 40 px target around the 28 px button. */
+[data-cue-clear]::before {
+	content: "";
+	position: absolute;
+	inset: -6px;
+}
+
+@media (hover: hover) {
+	[data-cue-clear]:hover {
+		background: var(--cue-surface);
+		color: var(--cue-ink);
+	}
+}
+
+[data-cue-clear]:active {
+	transform: scale(0.94);
 }
 
 [data-cue-clear]:focus-visible {
@@ -661,6 +678,7 @@ mark[data-cue-match] {
 		animation-name: cue-overlay-in;
 	}
 
+	[data-cue-clear],
 	[data-cue-highlight],
 	[data-cue-item] > [data-cue-shortcut],
 	[data-cue-scrollbar],
