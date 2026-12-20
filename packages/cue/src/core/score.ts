@@ -1,3 +1,4 @@
+import { foldText } from "./fold.js";
 import type { CueFilter, CueItemRecord, CueMatchRange, CueScoreResult } from "./types.js";
 
 const EXACT_MATCH_BONUS = 200;
@@ -8,17 +9,19 @@ const CONSECUTIVE_BONUS = 16;
 const CAMEL_CASE_BONUS = 18;
 const BASE_CHAR_SCORE = 10;
 const GAP_PENALTY = 1.5;
+/** Keeps `Łódź` above `Lodz` for the query `łódź`, and the other way round. */
+const ACCENT_PENALTY = 8;
 const KEYWORD_MULTIPLIER = 0.65;
 
 const NO_MATCH: CueScoreResult = { score: 0, ranges: [] };
 const EMPTY_QUERY_MATCH: CueScoreResult = { score: 1, ranges: [] };
 
-const WORD_SEPARATORS = new Set([" ", "-", "_", "/", ".", ":", ","]);
+const WORD_CHARACTER = /[\p{L}\p{N}\p{M}]/u;
 
 function isWordBoundary(text: string, index: number): boolean {
 	if (index === 0) return true;
 	const prev = text[index - 1];
-	return prev !== undefined && WORD_SEPARATORS.has(prev);
+	return prev !== undefined && !WORD_CHARACTER.test(prev);
 }
 
 function isCamelBoundary(text: string, index: number): boolean {
@@ -60,25 +63,37 @@ export function mergeRanges(ranges: readonly CueMatchRange[]): CueMatchRange[] {
  * score and merged highlight ranges.
  *
  * Prefers contiguous substring matches (especially at word boundaries) before
- * falling back to fuzzy subsequence matching.
+ * falling back to fuzzy subsequence matching. Case and accents don't have to match.
  */
 function scoreToken(text: string, token: string): CueScoreResult {
-	const lowerText = text.toLowerCase();
-	const lowerToken = token.toLowerCase();
-	const tokenLen = lowerToken.length;
+	const { value: foldedText, starts, ends } = foldText(text);
+	const foldedToken = foldText(token).value;
+	const tokenLen = foldedToken.length;
+
+	const startOf = (index: number): number => starts?.[index] ?? index;
+	const endOf = (index: number): number => ends?.[index] ?? index + 1;
+	// One character can fold to two letters (`ß` to `ss`); a word starts only at the first.
+	const startsCharacter = (index: number): boolean =>
+		index === 0 || startOf(index) !== startOf(index - 1);
+	const accentPenalty = (start: number, end: number): number =>
+		text.slice(start, end).normalize("NFC").toLowerCase() ===
+		token.normalize("NFC").toLowerCase()
+			? 0
+			: ACCENT_PENALTY;
 
 	if (tokenLen === 0) return EMPTY_QUERY_MATCH;
-	if (tokenLen > lowerText.length) return NO_MATCH;
+	if (tokenLen > foldedText.length) return NO_MATCH;
 
 	// Fast path: exact match.
-	if (lowerText === lowerToken) {
+	if (foldedText === foldedToken) {
 		return {
 			score:
 				EXACT_MATCH_BONUS +
 				PREFIX_MATCH_BONUS +
 				SUBSTRING_MATCH_BONUS +
 				WORD_BOUNDARY_BONUS +
-				tokenLen * (BASE_CHAR_SCORE + CONSECUTIVE_BONUS),
+				tokenLen * (BASE_CHAR_SCORE + CONSECUTIVE_BONUS) -
+				accentPenalty(0, text.length),
 			ranges: [[0, text.length]],
 		};
 	}
@@ -88,20 +103,21 @@ function scoreToken(text: string, token: string): CueScoreResult {
 	let bestSubScore = -1;
 	let searchFrom = 0;
 
-	while (searchFrom <= lowerText.length - tokenLen) {
-		const found = lowerText.indexOf(lowerToken, searchFrom);
+	while (searchFrom <= foldedText.length - tokenLen) {
+		const found = foldedText.indexOf(foldedToken, searchFrom);
 		if (found === -1) break;
 
 		let candidateScore =
 			SUBSTRING_MATCH_BONUS + tokenLen * (BASE_CHAR_SCORE + CONSECUTIVE_BONUS);
 		if (found === 0) {
 			candidateScore += PREFIX_MATCH_BONUS + WORD_BOUNDARY_BONUS;
-		} else if (isWordBoundary(text, found)) {
+		} else if (startsCharacter(found) && isWordBoundary(text, startOf(found))) {
 			candidateScore += WORD_BOUNDARY_BONUS;
-		} else if (isCamelBoundary(text, found)) {
+		} else if (startsCharacter(found) && isCamelBoundary(text, startOf(found))) {
 			candidateScore += CAMEL_CASE_BONUS;
 		}
 		candidateScore -= found * 0.25;
+		candidateScore -= accentPenalty(startOf(found), endOf(found + tokenLen - 1));
 
 		if (candidateScore > bestSubScore) {
 			bestSubScore = candidateScore;
@@ -113,7 +129,7 @@ function scoreToken(text: string, token: string): CueScoreResult {
 	if (bestSubIndex !== -1) {
 		return {
 			score: Math.max(1, bestSubScore),
-			ranges: [[bestSubIndex, bestSubIndex + tokenLen]],
+			ranges: [[startOf(bestSubIndex), endOf(bestSubIndex + tokenLen - 1)]],
 		};
 	}
 
@@ -124,10 +140,10 @@ function scoreToken(text: string, token: string): CueScoreResult {
 	let prevMatchIndex = -2;
 
 	for (let tokenIndex = 0; tokenIndex < tokenLen; tokenIndex++) {
-		const target = lowerToken[tokenIndex];
+		const target = foldedToken[tokenIndex];
 		if (target === undefined) break;
 
-		const found = lowerText.indexOf(target, textIndex);
+		const found = foldedText.indexOf(target, textIndex);
 		if (found === -1) return NO_MATCH;
 
 		score += BASE_CHAR_SCORE;
@@ -137,13 +153,13 @@ function scoreToken(text: string, token: string): CueScoreResult {
 			score -= (found - prevMatchIndex - 1) * GAP_PENALTY;
 		}
 
-		if (isWordBoundary(text, found)) {
+		if (startsCharacter(found) && isWordBoundary(text, startOf(found))) {
 			score += WORD_BOUNDARY_BONUS;
-		} else if (isCamelBoundary(text, found)) {
+		} else if (startsCharacter(found) && isCamelBoundary(text, startOf(found))) {
 			score += CAMEL_CASE_BONUS;
 		}
 
-		ranges.push([found, found + 1]);
+		ranges.push([startOf(found), endOf(found)]);
 		prevMatchIndex = found;
 		textIndex = found + 1;
 	}

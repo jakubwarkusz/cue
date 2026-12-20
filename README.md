@@ -11,7 +11,7 @@
 ![react 18 and 19](./.github/images/badges/react.svg)
 ![typescript 5.9 or newer](./.github/images/badges/typescript.svg)
 
-A command palette for React. It opens with <kbd>⌘</kbd> <kbd>K</kbd>, finds commands by a few letters of their name, and looks finished before you write any CSS. No runtime dependencies, about 9 kB gzipped.
+A command palette for React. It opens with <kbd>⌘</kbd> <kbd>K</kbd>, finds commands by a few letters of their name, and looks finished before you write any CSS. No runtime dependencies, about 10 kB gzipped.
 
 ```bash
 pnpm add @wrksz/cue
@@ -113,6 +113,7 @@ Render `<CommandMenu />` once, for example in your layout. `LinkIcon` and `MoonI
 
 ## The details
 
+- **It speaks your language.** `lodz` finds _Łódź_ and `strasse` finds _Straße_. Typing with a Japanese, Chinese or Korean input method never runs a command by accident.
 - **You decide what is searched.** Items match on their `label` and `keywords`. Cue never reads text from the DOM.
 - **The highlight slides** between rows instead of jumping, and stays still for people who prefer reduced motion.
 - **The list shows there is more.** Its edges fade only as far as you can still scroll, and the scrollbar stays out of the way until you need it.

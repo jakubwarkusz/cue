@@ -123,6 +123,12 @@ One command. Pass `label` whenever the children are more than plain text: it is 
 </Cue.Item>
 ```
 
+### Languages
+
+Search ignores case and accents, so `lodz` finds *Łódź*, `strasse` finds *Straße* and `отчет` finds *Отчёт*. Hebrew points and Arabic vowel signs are optional too, full-width letters match regular ones, and hiragana matches katakana. A label with the same accents as the query ranks higher.
+
+For anything beyond that, such as a romanised name for a Japanese label, add it to `keywords`.
+
 ## Icon
 
 A 28px tile at the start of an item for an icon, a logo or a colour swatch. Give it to every item in a list, so the labels line up. It is hidden from screen readers, because the label already names the item.
@@ -205,7 +211,7 @@ The path of open pages, with a button for each step back. It renders nothing on 
 
 ## Separator
 
-A line between groups, drawn as an `<hr>`.
+A line between groups, drawn as an `<hr>`. It hides while a query sorts the list, because the group with the best match moves to the top.
 
 ## useCue
 
