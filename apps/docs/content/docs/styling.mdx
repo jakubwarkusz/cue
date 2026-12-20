@@ -177,8 +177,8 @@ Leave out the import and the parts render with no styles. Three things depend on
 	z-index: -1;
 }
 
-/* The dialog covers the page. */
-[data-cue-overlay] {
+/* The dialog covers the page. With `keepMounted` it is hidden while closed. */
+[data-cue-overlay]:not([hidden]) {
 	position: fixed;
 	inset: 0;
 }

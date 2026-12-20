@@ -32,6 +32,8 @@ export type CueItemRecord = {
 	priority?: number | undefined;
 	/** Callback invoked when the item is activated via click or Enter. */
 	onSelect?: (() => void) | undefined;
+	/** Keys that run the item from anywhere on the page, e.g. `"mod+shift+c"`. */
+	shortcut?: string | undefined;
 };
 
 /** Metadata registered for a logical group of items. */

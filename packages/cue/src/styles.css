@@ -100,6 +100,10 @@
 	animation: cue-overlay-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+[data-cue-overlay][hidden] {
+	display: none;
+}
+
 /* Full-bleed backdrop that stays locked across iOS Safari keyboard and toolbar transitions */
 [data-cue-overlay]::before {
 	content: "";
@@ -516,7 +520,26 @@
 	opacity: 1;
 }
 
+/*
+ * Keys sit at the edge of the row. On the active item they move aside, in step with the
+ * highlight, so the Enter key shows up in the same place on every row.
+ */
+[data-cue-item] > [data-cue-shortcut] {
+	margin-left: auto;
+	transition: margin-right 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-cue-item][data-active] > [data-cue-shortcut]:has(+ [data-cue-item-enter]) {
+	margin-right: 32px;
+}
+
+[data-cue-item] > [data-cue-shortcut] + [data-cue-item-enter] {
+	position: absolute;
+	right: 8px;
+}
+
 @media (pointer: coarse) {
+	[data-cue-item] > [data-cue-shortcut],
 	[data-cue-item-enter] {
 		display: none;
 	}
@@ -628,6 +651,7 @@ mark[data-cue-match] {
 	[data-cue-overlay],
 	[data-cue-dialog],
 	[data-cue-highlight],
+	[data-cue-item] > [data-cue-shortcut],
 	[data-cue-scrollbar],
 	[data-cue-scrollbar]::before,
 	[data-cue-scrollbar-thumb] {

@@ -20,9 +20,8 @@ export function CommandMenu() {
 				<Cue.Loading />
 				<Cue.Empty />
 				<Cue.Group heading="Actions">
-					<Cue.Item label="Copy link" onSelect={() => {}}>
+					<Cue.Item label="Copy link" shortcut="mod+shift+c" onSelect={() => {}}>
 						<Cue.Highlight />
-						<Cue.Shortcut keys={["cmd", "C"]} />
 					</Cue.Item>
 				</Cue.Group>
 			</Cue.List>
@@ -36,7 +35,7 @@ export function CommandMenu() {
 
 A modal palette. It opens with `⌘K` or `Ctrl+K`, traps focus, locks page scroll and gives focus back when it closes. It also takes every prop of [`Cue.Root`](#root).
 
-<AutoTypeTable name="CueDialogProps" only="shortcut, label, mobileSheet, closeOnBackdropClick, resetOnClose, container, overlayProps" />
+<AutoTypeTable name="CueDialogProps" only="shortcut, label, mobileSheet, keepMounted, closeOnBackdropClick, resetOnClose, container, overlayProps" />
 
 To open it from a button, control `open` yourself:
 
@@ -112,7 +111,7 @@ A section of items with an optional heading. It hides when none of its items mat
 
 One command. Pass `label` whenever the children are more than plain text: it is what the search matches, and Cue never reads text from the DOM.
 
-<AutoTypeTable name="CueItemProps" only="label, onSelect, keywords, priority, disabled, forceMount, closeOnSelect, enterHint, id" />
+<AutoTypeTable name="CueItemProps" only="label, onSelect, shortcut, keywords, priority, disabled, forceMount, closeOnSelect, enterHint, id" />
 
 ```tsx
 <Cue.Item label="Toggle theme" keywords={["dark", "light"]} onSelect={toggleTheme}>
@@ -122,6 +121,26 @@ One command. Pass `label` whenever the children are more than plain text: it is 
 	<Cue.Highlight />
 </Cue.Item>
 ```
+
+### Shortcuts
+
+`shortcut` draws the keys at the end of the item and runs it from anywhere on the page:
+
+```tsx
+<Cue.Item label="Copy link" shortcut="mod+shift+c" onSelect={copyLink}>
+	<Cue.Highlight />
+</Cue.Item>
+```
+
+`mod` is Command on Apple devices and Control elsewhere. Use `alt`, `shift`, `ctrl` and `cmd` for the other modifiers. A key without Command, Control or Alt, such as `"c"`, does nothing while someone is typing in a field.
+
+A closed dialog takes its items out of the page, and their shortcuts with them. Add `keepMounted` to keep both:
+
+```tsx
+<Cue.Dialog keepMounted>{/* ... */}</Cue.Dialog>
+```
+
+Your components inside the dialog then render and run their effects while it is closed. Items inside a `Cue.Page` have their shortcuts only while that page is open.
 
 ### Languages
 
@@ -155,7 +174,9 @@ Key badges at the end of an item or in the footer.
 <Cue.Shortcut keys={["cmd", "shift", "P"]} />
 ```
 
-`cmd`, `shift`, `alt`, `ctrl`, `enter`, `up`, `down` and `backspace` are drawn as icons. Any other key shows as the text you pass.
+`cmd`, `shift`, `alt`, `ctrl`, `enter`, `up`, `down` and `backspace` are drawn as icons. `mod` is Command on Apple devices and Control elsewhere. Any other key shows as the text you pass, and keyboards other than Apple's get the words `Ctrl` and `Alt`.
+
+This only draws the keys. To make them work, use [`shortcut`](#shortcuts) on the item.
 
 ## Footer
 

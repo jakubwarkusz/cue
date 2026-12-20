@@ -42,6 +42,8 @@ export type CueStore = {
 	registerItem(item: CueItemRecord): () => void;
 	/** Looks up a registered item record by ID. */
 	getItem(id: string): CueItemRecord | undefined;
+	/** All registered items, on every page that is mounted. */
+	getItems(): Iterable<CueItemRecord>;
 	/** Registers or updates a group. Returns an unregister callback. */
 	registerGroup(group: CueGroupRecord): () => void;
 	/** Puts the given items in this order when no query sorts them. */
@@ -260,6 +262,10 @@ export function createCueStore(initialOptions: CueStoreOptions = {}): CueStore {
 
 		getItem(id: string): CueItemRecord | undefined {
 			return items.get(id);
+		},
+
+		getItems(): Iterable<CueItemRecord> {
+			return items.values();
 		},
 
 		registerGroup(group: CueGroupRecord): () => void {

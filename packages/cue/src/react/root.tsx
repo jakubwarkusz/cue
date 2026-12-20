@@ -14,6 +14,7 @@ import {
 import { type CueStore, createCueStore } from "../core/store.js";
 import type { CueFilter } from "../core/types.js";
 import { CueContext, type CueContextValue } from "./context.js";
+import { matchesHotkey, parseHotkey } from "./dom/hotkeys.js";
 
 /** Props for `<Cue.Root>`. */
 export type CueRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -130,6 +131,24 @@ export function CueRoot({
 	useEffect(() => {
 		store.setLoading(loading);
 	}, [store, loading]);
+
+	// Run an item when its shortcut is pressed anywhere on the page.
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent): void => {
+			for (const item of store.getItems()) {
+				if (item.shortcut === undefined || item.disabled) continue;
+				const hotkey = parseHotkey(item.shortcut);
+				if (!hotkey || !matchesHotkey(event, hotkey)) continue;
+				event.preventDefault();
+				item.onSelect?.();
+				return;
+			}
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [store]);
 
 	const contextValue = useMemo<CueContextValue>(
 		() => ({

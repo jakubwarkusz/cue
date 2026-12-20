@@ -87,7 +87,7 @@ export function CueList({
 	style,
 	...rest
 }: CueListProps): ReactElement {
-	const { store, listId, itemElements } = useCueContext("Cue.List");
+	const { store, listId, itemElements, inDialog } = useCueContext("Cue.List");
 	const snap = useCueSnapshot();
 	const listRef = useRef<HTMLDivElement | null>(null);
 	const highlightRef = useRef<HTMLSpanElement | null>(null);
@@ -154,7 +154,8 @@ export function CueList({
 
 		if (!indicator || !list) return;
 
-		if (!activeEl) {
+		// A closed dialog that stays mounted has no sizes to measure.
+		if (!activeEl || (inDialog && !snap.open)) {
 			indicator.style.opacity = "0";
 			delete indicator.dataset.placed;
 			return;
@@ -177,7 +178,7 @@ export function CueList({
 			void indicator.offsetHeight;
 			indicator.style.transition = "";
 		}
-	}, [snap.activeId, snap.visibleIds, snap.activePageId, itemElements]);
+	}, [snap.activeId, snap.visibleIds, snap.activePageId, snap.open, inDialog, itemElements]);
 
 	const handleThumbPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
 		const list = listRef.current;

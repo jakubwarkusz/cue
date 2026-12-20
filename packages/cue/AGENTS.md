@@ -14,5 +14,6 @@ Guidance for AI agents and contributors integrating `@wrksz/cue`.
 
 - Always pass `label` on `<Cue.Item>` when `children` is JSX (not a plain string). Use `<Cue.Highlight />` inside the item to render matched character highlights.
 - Inside `<Cue.Dialog>`, selecting a leaf item closes the dialog automatically (`closeOnSelect` defaults to `true`), unless `onSelect` calls `pushPage(...)`, which keeps the dialog open.
+- `<Cue.Item shortcut="mod+shift+c">` draws the keys and runs the item from anywhere on the page. `<Cue.Shortcut>` only draws. Items of a closed dialog need `<Cue.Dialog keepMounted>`.
 - Mobile bottom sheet is opt-in: pass `<Cue.Dialog mobileSheet />`.
 - Edge fade and overlay scrollbar on `<Cue.List>` are controlled via `fade` (`boolean | number`, default `true`) and `scrollbar` (`"auto" | "always" | "hidden"`, default `"auto"`).

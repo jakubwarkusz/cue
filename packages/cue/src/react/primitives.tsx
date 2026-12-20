@@ -2,9 +2,15 @@
 
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- block-level ARIA live status regions for empty and loading states */
 
-import type { HTMLAttributes, ReactElement, ReactNode } from "react";
+import {
+	type HTMLAttributes,
+	type ReactElement,
+	type ReactNode,
+	useSyncExternalStore,
+} from "react";
 
 import { useCueContext, useCueSnapshot } from "./context.js";
+import { isApple } from "./dom/hotkeys.js";
 import { renderKeyGlyph } from "./key-icons.js";
 
 /** Props for `<Cue.Empty>`. */
@@ -59,25 +65,39 @@ export function CueSeparator(props: CueSeparatorProps): ReactElement | null {
 
 /** Props for `<Cue.Shortcut>`. */
 export type CueShortcutProps = HTMLAttributes<HTMLSpanElement> & {
-	/** Sequence of keys rendered as individual `<kbd>` badges (e.g. `["cmd", "K"]`, `["enter"]`). Special keys render crisp 16x16 SVG glyphs. */
+	/** Sequence of keys rendered as individual `<kbd>` badges (e.g. `["cmd", "K"]`, `["enter"]`). Special keys render crisp 16x16 SVG glyphs. `"mod"` is Command on Apple devices and Control elsewhere. */
 	keys?: readonly string[] | undefined;
 	children?: ReactNode | undefined;
 };
 
+const subscribeToNothing = (): (() => void) => () => {};
+const isAppleOnServer = (): boolean => true;
+
+/** Keyboards other than Apple's have words on these keys. */
+const PC_KEYS: Readonly<Record<string, string>> = {
+	mod: "Ctrl",
+	ctrl: "Ctrl",
+	control: "Ctrl",
+	alt: "Alt",
+};
+
 /** Renders keyboard shortcut badges beside a command item or footer hint. */
 export function CueShortcut({ keys, children, ...rest }: CueShortcutProps): ReactElement {
+	const apple = useSyncExternalStore(subscribeToNothing, isApple, isAppleOnServer);
 	return (
 		<span data-cue-shortcut="" {...rest}>
 			{keys
 				? keys.map((key, index) => {
-						const glyph = renderKeyGlyph(key);
+						const name = key.trim().toLowerCase();
+						const word = apple ? undefined : PC_KEYS[name];
+						const glyph = word ? null : renderKeyGlyph(name === "mod" ? "cmd" : key);
 						return (
 							<kbd
 								key={`${key}-${index}`}
 								data-cue-key=""
 								aria-label={glyph ? glyph.label : undefined}
 							>
-								{glyph ? glyph.icon : key}
+								{glyph ? glyph.icon : (word ?? key)}
 							</kbd>
 						);
 					})

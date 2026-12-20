@@ -24,7 +24,9 @@ import {
 	useCueContext,
 	useCueSnapshot,
 } from "./context.js";
+import { hotkeyAria, hotkeyKeys, parseHotkey } from "./dom/hotkeys.js";
 import { UiGlyph } from "./key-icons.js";
+import { CueShortcut } from "./primitives.js";
 
 /** Props for `<Cue.Item>`. */
 export type CueItemProps = Omit<HTMLAttributes<HTMLDivElement>, "id" | "onSelect"> & {
@@ -46,6 +48,12 @@ export type CueItemProps = Omit<HTMLAttributes<HTMLDivElement>, "id" | "onSelect
 	priority?: number | undefined;
 	/** Callback invoked when the item is selected via click or `Enter`. */
 	onSelect?: (() => void) | undefined;
+	/**
+	 * Keys that run the item from anywhere on the page, also drawn at its end, e.g. `"mod+shift+c"`.
+	 * `mod` is Command on Apple devices and Control elsewhere. To use them while a dialog is
+	 * closed, set `keepMounted` on it.
+	 */
+	shortcut?: string | undefined;
 	/** Close the enclosing `<Cue.Dialog>` after selection (skipped automatically if `onSelect` pushes a page). Defaults to `true` inside a dialog. */
 	closeOnSelect?: boolean | undefined;
 	/**
@@ -70,6 +78,7 @@ export function CueItem({
 	onSelect,
 	closeOnSelect,
 	enterHint = true,
+	shortcut,
 	onClick,
 	onMouseMove,
 	style,
@@ -106,11 +115,13 @@ export function CueItem({
 		const pagesBefore = store.getSnapshot().pages.length;
 		onSelectRef.current?.();
 		const pagesAfter = store.getSnapshot().pages.length;
-		// Keep the dialog open if the item navigated into a nested page.
-		if (shouldClose && pagesAfter === pagesBefore) {
+		if (pagesAfter !== pagesBefore) {
+			// The item opened a page, so keep the dialog open, or open it for a shortcut.
+			if (inDialog) store.setOpen(true);
+		} else if (shouldClose) {
 			store.setOpen(false);
 		}
-	}, [disabled, shouldClose, store]);
+	}, [disabled, shouldClose, inDialog, store]);
 
 	useEffect(() => {
 		return store.registerItem({
@@ -123,6 +134,7 @@ export function CueItem({
 			forceMount,
 			priority,
 			onSelect: handleSelect,
+			shortcut,
 		});
 	}, [
 		store,
@@ -135,6 +147,7 @@ export function CueItem({
 		forceMount,
 		priority,
 		handleSelect,
+		shortcut,
 	]);
 
 	const assignRef = useCallback(
@@ -159,6 +172,8 @@ export function CueItem({
 	const isActive = snap.activeId === itemId;
 	// Sorted by relevance while a query narrows the list; otherwise the JSX order stands.
 	const rank = snap.filtering ? snap.matches.get(itemId)?.rank : undefined;
+
+	const hotkey = shortcut === undefined ? undefined : parseHotkey(shortcut);
 
 	const handleMouseMove = (event: MouseEvent<HTMLDivElement>): void => {
 		onMouseMove?.(event);
@@ -187,6 +202,7 @@ export function CueItem({
 				tabIndex={-1}
 				aria-selected={isActive}
 				aria-disabled={disabled || undefined}
+				aria-keyshortcuts={hotkey ? hotkeyAria(hotkey) : undefined}
 				data-cue-item=""
 				data-active={isActive ? "" : undefined}
 				data-disabled={disabled ? "" : undefined}
@@ -196,6 +212,7 @@ export function CueItem({
 				{...rest}
 			>
 				{children ?? label}
+				{hotkey ? <CueShortcut keys={hotkeyKeys(hotkey)} /> : null}
 				{enterHint && !disabled ? (
 					<span aria-hidden="true" data-cue-item-enter="">
 						<UiGlyph name="enter" />

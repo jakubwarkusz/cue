@@ -9,12 +9,14 @@ import {
 	type ReactNode,
 	useEffect,
 	useRef,
+	useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 
 import { useCueContext, useCueSnapshot } from "./context.js";
 import { isComposing } from "./dom/composition.js";
 import { captureFocusRestore, trapFocusKeyDown } from "./dom/focus.js";
+import { matchesKey } from "./dom/hotkeys.js";
 import { lockBodyScroll } from "./dom/scroll-lock.js";
 import { attachSheetDrag } from "./dom/sheet-drag.js";
 import { observeVisualViewport } from "./dom/viewport.js";
@@ -48,19 +50,15 @@ export type CueDialogProps = Omit<CueRootProps, "inDialog"> & {
 	 * @default false
 	 */
 	mobileSheet?: boolean | undefined;
+	/**
+	 * Keep the contents in the page, hidden, while the dialog is closed. Item shortcuts need it
+	 * to work then.
+	 * @default false
+	 */
+	keepMounted?: boolean | undefined;
 	/** Props forwarded to the backdrop overlay element. */
 	overlayProps?: HTMLAttributes<HTMLDivElement> | undefined;
 };
-
-/**
- * Matches a letter by the key it types. Layouts without Latin letters, such as Cyrillic or
- * Greek, type something else there, so those match by the key's place on the keyboard.
- */
-function matchesKey(event: KeyboardEvent, key: string): boolean {
-	const typed = event.key.toLowerCase();
-	if (typed === key) return true;
-	return typed.length === 1 && typed > "\u007f" && event.code === `Key${key.toUpperCase()}`;
-}
 
 type DialogSurfaceProps = {
 	children: ReactNode;
@@ -70,9 +68,12 @@ type DialogSurfaceProps = {
 	closeOnBackdropClick: boolean;
 	resetOnClose: boolean;
 	mobileSheet: boolean;
+	keepMounted: boolean;
 	overlayProps: HTMLAttributes<HTMLDivElement> | undefined;
 	dialogProps: HTMLAttributes<HTMLDivElement>;
 };
+
+const subscribeToNothing = (): (() => void) => () => {};
 
 function DialogSurface({
 	children,
@@ -82,11 +83,18 @@ function DialogSurface({
 	closeOnBackdropClick,
 	resetOnClose,
 	mobileSheet,
+	keepMounted,
 	overlayProps,
 	dialogProps,
 }: DialogSurfaceProps): ReactElement | null {
 	const { store, inputRef } = useCueContext("Cue.Dialog");
 	const snap = useCueSnapshot();
+	// Portals have no server markup, so wait until hydration is done.
+	const isClient = useSyncExternalStore(
+		subscribeToNothing,
+		() => true,
+		() => false,
+	);
 	const overlayRef = useRef<HTMLDivElement | null>(null);
 	const panelRef = useRef<HTMLDivElement | null>(null);
 
@@ -155,7 +163,7 @@ function DialogSurface({
 		};
 	}, [snap.open, store, inputRef, resetOnClose, mobileSheet]);
 
-	if (!snap.open || typeof document === "undefined") {
+	if ((!snap.open && !keepMounted) || !isClient) {
 		return null;
 	}
 
@@ -167,13 +175,15 @@ function DialogSurface({
 	};
 
 	const target = container ?? document.body;
+	const state = snap.open ? "open" : "closed";
 
 	return createPortal(
 		<div
 			{...overlayProps}
 			ref={overlayRef}
 			data-cue-overlay=""
-			data-state="open"
+			data-state={state}
+			hidden={!snap.open}
 			data-mobile-sheet={mobileSheet ? "" : undefined}
 			onMouseDown={handleOverlayMouseDown}
 		>
@@ -185,7 +195,7 @@ function DialogSurface({
 				aria-label={label}
 				tabIndex={-1}
 				data-cue-dialog=""
-				data-state="open"
+				data-state={state}
 			>
 				{mobileSheet && (
 					<div aria-hidden="true" data-cue-sheet-handle="">
@@ -211,6 +221,7 @@ export function CueDialog({
 	closeOnBackdropClick = true,
 	resetOnClose = true,
 	mobileSheet = false,
+	keepMounted = false,
 	overlayProps,
 	store,
 	open,
@@ -249,6 +260,7 @@ export function CueDialog({
 				closeOnBackdropClick={closeOnBackdropClick}
 				resetOnClose={resetOnClose}
 				mobileSheet={mobileSheet}
+				keepMounted={keepMounted}
 				overlayProps={overlayProps}
 				dialogProps={dialogProps}
 			>
