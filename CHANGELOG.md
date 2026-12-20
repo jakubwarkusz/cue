@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-20
+
+### Fixed
+
+- *(cue)* Let theme overrides win and give icons a size ([33027b7](https://github.com/jakubwarkusz/cue/commit/33027b76c7ed3846d7118ed0094cdde89aa1468f))
+
+### Documentation
+
+- *(cue)* Add components page ([0cd1acc](https://github.com/jakubwarkusz/cue/commit/0cd1acc6e0803b67761457cd7c0234c0b9f47df5))
+- *(cue)* Fix highlighting in component examples ([ed85fa3](https://github.com/jakubwarkusz/cue/commit/ed85fa39f9690298c35deeeea31cf6ba1b37eae2))
+- *(cue)* Add styling page ([f284b99](https://github.com/jakubwarkusz/cue/commit/f284b999edb64eb7178f2907e293ae3dbb5bb4e2))
+
+### Miscellaneous
+
+- *(docs)* Bump @wrksz/docs to 0.2.1 ([7bb9e65](https://github.com/jakubwarkusz/cue/commit/7bb9e65dfaf5ef204adb7292427cb5ad6fa6cb4f))
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
@@ -57,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial commit ([708ee13](https://github.com/jakubwarkusz/cue/commit/708ee13fa4bdfc8a3ad1c440893c3717c5290c40))
 
+[0.2.1]: https://github.com/jakubwarkusz/cue/compare/v0.2.0..v0.2.1
 [0.2.0]: https://github.com/jakubwarkusz/cue/compare/v0.1.2..v0.2.0
 [0.1.2]: https://github.com/jakubwarkusz/cue/compare/v0.1.1..v0.1.2
 [0.1.1]: https://github.com/jakubwarkusz/cue/compare/v0.1.0..v0.1.1
