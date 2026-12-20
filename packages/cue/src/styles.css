@@ -1,10 +1,11 @@
 /*
  * @wrksz/cue default stylesheet
  * Opinionated, token-driven styling built on CSS custom properties and color-mix.
- * Override any --cue-* token on :root or on a container to customize.
+ * Override any --cue-* token on :root, and on .dark for the dark theme, to customize.
+ * The defaults sit in :where(), so they have no specificity and any override wins.
  */
 
-:root {
+:where(:root) {
 	--cue-bg: #ffffff;
 	--cue-ink: #111113;
 	--cue-muted: color-mix(in oklch, var(--cue-ink) 56%, transparent);
@@ -30,7 +31,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-	:root:not([data-theme="light"]):not(.light) {
+	:where(:root:not([data-theme="light"]):not(.light)) {
 		--cue-bg: #141417;
 		--cue-ink: #f4f4f6;
 		--cue-overlay: color-mix(in oklch, #000000 58%, transparent);
@@ -40,9 +41,7 @@
 	}
 }
 
-:root.dark,
-:root[data-theme="dark"],
-.dark {
+:where(:root.dark, :root[data-theme="dark"], .dark) {
 	--cue-bg: #141417;
 	--cue-ink: #f4f4f6;
 	--cue-overlay: color-mix(in oklch, #000000 58%, transparent);

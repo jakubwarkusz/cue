@@ -82,6 +82,8 @@ export function renderKeyGlyph(key: string): { icon: ReactElement; label: string
 		label: glyph.label,
 		icon: (
 			<svg
+				width="16"
+				height="16"
 				viewBox="0 0 16 16"
 				fill="none"
 				stroke="currentColor"
@@ -107,6 +109,8 @@ const UI_GLYPHS = {
 export function UiGlyph({ name }: { name: keyof typeof UI_GLYPHS }): ReactElement {
 	return (
 		<svg
+			width="16"
+			height="16"
 			viewBox="0 0 16 16"
 			fill="none"
 			stroke="currentColor"
